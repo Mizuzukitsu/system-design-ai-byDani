@@ -13,6 +13,8 @@ def headings(target):
 def checklinks():
     n=0
     for f in R.rglob('*.md'):
+        if f.relative_to(R).parts[0] in {'.git','.venv','node_modules','public','build','dist'}:
+            continue
         for path in re.findall(r'\[[^\]\n]+\]\(([^)\n]+)\)',f.read_text()):
             if path.startswith('https://'):continue
             base,_,anchor=path.partition('#')

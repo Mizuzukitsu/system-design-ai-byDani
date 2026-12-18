@@ -1,0 +1,215 @@
+import { useState } from 'react'
+import { Folder, Icon, Mark } from './Icons'
+import content from './generated/content.json'
+import { complete, type Progress } from './state'
+
+export const units = content.sections.flatMap((s) => s.records)
+export type Unit = (typeof units)[number]
+export type Panel =
+  | 'Course'
+  | 'Practice'
+  | 'Blueprints'
+  | 'Cheatsheets'
+  | 'Search'
+  | 'Preferences'
+  | 'Progress'
+  | 'Transcript'
+  | 'Lesson notes'
+  | 'Interview'
+  | 'Review'
+  | Unit
+export type Show = (panel: Panel) => void
+const tabs = [
+  ['Learn', 'book'],
+  ['Practice', 'target'],
+  ['Blueprints', 'grid'],
+  ['Cheatsheets', 'pages'],
+] as const
+
+export function Header({ show, dark, toggle }: { show: Show; dark: boolean; toggle: () => void }) {
+  return (
+    <header>
+      <button className="browse" aria-label="Course" onClick={() => show('Course')}>
+        <Icon name="menu" size={20} />
+      </button>
+      <a className="brand" href={units[0].route}>
+        <Mark />
+        AI Systems
+      </a>
+      <nav aria-label="Main">
+        {tabs.map(([name, icon]) =>
+          name === 'Learn' ? (
+            <a key={name} className="primary" href={location.hash || units[0].route} aria-current="page">
+              <Icon name={icon} />
+              {name}
+            </a>
+          ) : (
+            <button key={name} onClick={() => show(name)}>
+              <Icon name={icon} />
+              {name}
+            </button>
+          ),
+        )}
+      </nav>
+      <div className="utilities">
+        <button onClick={() => show('Search')} className="search" aria-label="Search">
+          <Icon name="search" />
+          <span>Search lessons…</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button aria-label="Preferences" title="Preferences" onClick={() => show('Preferences')}>
+          <Icon name="settings" />
+        </button>
+        <button aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={toggle}>
+          <Icon name={dark ? 'sun' : 'moon'} />
+        </button>
+      </div>
+    </header>
+  )
+}
+const colors = ['#e1b46c', '#4da96b', '#9875d9', '#ec904d', '#548ed2', '#37a69e']
+export function Tree({ show, open, p }: { show: Show; open: (u: Unit) => void; p: Progress }) {
+  const count = Number(complete(p))
+  return (
+    <aside className="tree" aria-label="Course navigation">
+      <div className="row">
+        <strong>
+          <Folder color="currentColor" />
+          Course
+        </strong>
+        <small>{units.length} units</small>
+      </div>
+      <div className="folders">
+        {content.sections.map(({ id, title, records }, i) => (
+          <details key={id} open={!i}>
+            <summary>
+              <Icon name="right" size={13} />
+              <Folder color={colors[i]} />
+              <span>
+                {id}. {title}
+              </span>
+              <small>
+                {i ? 0 : count}/{records.length}
+              </small>
+            </summary>
+            <div className="branches">
+              {records.map((u) => (
+                <button
+                  key={u.id}
+                  onClick={() => open(u)}
+                  aria-current={u.id === 'L01' ? 'page' : undefined}
+                >
+                  <Icon name={u.id === 'L01' && count ? 'check' : 'doc'} size={14} />
+                  {u.title}
+                </button>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+      <button className="card row progress" onClick={() => show('Progress')}>
+        <span>Progress</span>
+        <strong>
+          {count} / {units.filter((u) => u.assessment === 'check').length}{' '}
+          <Icon name="right" size={13} />
+        </strong>
+      </button>
+    </aside>
+  )
+}
+const aliases: Record<string, string> = {
+  C07: 'context window',
+  L06: 'ttft time to first token',
+  A08: 'idempotency',
+  A03: 'mcp',
+  R01: 'rag retrieval augmented generation',
+}
+export function Explore({
+  panel,
+  show,
+  open,
+  quickCheck,
+}: {
+  quickCheck: () => void
+  panel: Panel
+  show: Show
+  open: (u: Unit) => void
+}) {
+  const [query, set] = useState('')
+  const q = query.trim().toLowerCase()
+  if (typeof panel === 'object')
+    return (
+      <>
+        <p>{panel.id} · Course preview</p>
+        <p>{panel.outcome}</p>
+        <p>
+          {panel.assessment === 'case' ? 'The interview and worked design' : 'The interactive lesson'}{' '}
+          will be available in a later build.
+        </p>
+        <button className="primary" onClick={() => open(units[0])}>
+          Back to L01
+        </button>
+      </>
+    )
+  if (panel === 'Practice' || panel === 'Blueprints')
+    return (
+      <>
+        {panel === 'Practice' && (
+          <button className="item" onClick={quickCheck}>
+            L01 · Quick check <Icon name="arrow" />
+          </button>
+        )}
+        <h3>{panel === 'Practice' ? 'Mock interviews' : 'Worked designs'} · Preview</h3>
+        {units
+          .filter((u) => u.assessment === 'case')
+          .map((u) => (
+            <button className="item" key={u.id} onClick={() => show(u)}>
+              {u.id} · {u.title}
+              <Icon name="arrow" />
+            </button>
+          ))}
+      </>
+    )
+  const glossary = panel === 'Cheatsheets'
+  const matches = content.terms.filter((t) => (t.term + ' ' + t.definition).toLowerCase().includes(q))
+  const results = units.filter(
+    (u) =>
+      [u.id, u.title, u.question, u.outcome, aliases[u.id], content.sections[+u.section - 1].title]
+        .join(' ')
+        .toLowerCase()
+        .includes(q) || matches.some((t) => t.links.includes(u.id)),
+  )
+  return (
+    <>
+      <input
+        autoFocus
+        type="search"
+        value={query}
+        onChange={(e) => set(e.target.value)}
+        aria-label="Search lessons and concepts"
+        placeholder={glossary ? 'Look up a term…' : 'Search lessons and concepts…'}
+      />
+      {glossary
+        ? matches.map((t) => (
+            <div key={t.term}>
+              <h3>{t.term}</h3>
+              {t.definition}{' '}
+              {units
+                .filter((u) => t.links.includes(u.id))
+                .map((u) => (
+                  <button key={u.id} className="link" onClick={() => open(u)}>
+                    {u.id}
+                  </button>
+                ))}
+            </div>
+          ))
+        : results.map((u) => (
+            <button className="item" key={u.id} onClick={() => open(u)}>
+              {u.id} · {u.title}
+              <small>{u.id === 'L01' ? 'Learn' : 'Preview'}</small>
+            </button>
+          ))}
+      {!(glossary ? matches : results).length && <p>No matches. Try “training” or “context window”.</p>}
+    </>
+  )
+}
