@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { examples, input, range, spoken, type Token } from '../fixtures/L02'
-import { Paint, Tokenizer } from './Artwork'
+import { Label, Paint, Tokenizer } from './Artwork'
 import { Icon } from './Icons'
 import type { Scene } from './state'
 
@@ -11,40 +11,6 @@ const colors = [
   { face: 'url(#lilac)', side: 'url(#violet)', band: '#d2b1f5' },
 ]
 const color = (token: Token) => colors[token.text.startsWith(' ') ? 2 : token.start === 0 ? 0 : 1]
-
-function Label({
-  x,
-  y,
-  text,
-  fill = 'var(--neutral)',
-  size = 17,
-}: {
-  x: number
-  y: number
-  text: string
-  fill?: string
-  size?: number
-}) {
-  const width = Math.ceil(text.length * size * 0.61) + 32
-  return (
-    <g transform={`translate(${x} ${y})`} data-label="">
-      <rect x={-width / 2 + 1} y="-15" width={width} height="35" rx="17.5" fill={ink} />
-      <rect
-        x={-width / 2}
-        y="-17"
-        width={width}
-        height="35"
-        rx="17.5"
-        stroke={ink}
-        strokeWidth="2"
-        fill={fill}
-      />
-      <text y="6" textAnchor="middle" fill={ink} fontSize={size} fontWeight="750">
-        {text}
-      </text>
-    </g>
-  )
-}
 
 // Positions are literal character offsets, shared by the tape, the split and the ID row.
 function Tape({

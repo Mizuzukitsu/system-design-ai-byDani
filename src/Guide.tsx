@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { lesson as profileLesson } from '../fixtures/L01'
 import { examples } from '../fixtures/L02'
+import { insight, positions } from '../fixtures/L03'
 import { Icon } from './Icons'
 import type { Show } from './Course'
 import type { Scene } from './state'
 
-type Nav = { scene: Scene; go: (i: number, primary?: boolean) => void; show: Show }
+type Nav = { scene: Scene; go: (i: number, variant?: string) => void; show: Show }
 export function Controls({ scene, go, show }: Nav) {
   const {
     index,
@@ -63,6 +64,17 @@ function Check({
   const { lesson, guide, keys } = scene.data
   const answers = lesson.check.answers
   const solution = answers.find((answer) => answer.correct)!
+  const lastWord = String(positions.length)
+  if (scene.id === 'L03' && scene.variant.id !== lastWord) {
+    return (
+      <>
+        <p>{scene.step.explanation}</p>
+        <button className="link" onClick={() => go(scene.index, lastWord)}>
+          Skip to question <Icon name="arrow" />
+        </button>
+      </>
+    )
+  }
   return (
     <>
       <p>{lesson.check.question}</p>
@@ -95,7 +107,10 @@ function Check({
             </strong>
             {(choice < 0 ? solution : answers[choice]).feedback}
           </p>
-          <button className="link" onClick={() => go(keys.indexOf(guide.revisit))}>
+          <button
+            className="link"
+            onClick={() => go(keys.indexOf(guide.revisit), scene.id === 'L03' ? '2' : undefined)}
+          >
             {guide.retry}
           </button>
         </>
@@ -134,7 +149,12 @@ function ProfileDetails({ scene, go }: Nav) {
     <>
       <p>{step.explanation}</p>
       {(index === 3 || index === 4) && (
-        <button className="switch" role="switch" aria-checked={on} onClick={() => go(3, !on)}>
+        <button
+          className="switch"
+          role="switch"
+          aria-checked={on}
+          onClick={() => go(3, on ? 'off' : 'on')}
+        >
           <i />
           Saved profile <strong>{on ? 'On' : 'Off'}</strong>
         </button>
@@ -207,18 +227,55 @@ function TokenDetails({ scene, go }: Nav) {
       <p>{step.explanation}</p>
       {step.key === 'compare' && (
         <div className="tokenSwitch" role="group" aria-label="Choose a tokenizer">
-          {data.lesson.variants.map(({ label }, i) => (
+          {data.lesson.variants.map(({ label, id }, i) => (
             <button
               key={label}
               className={primary === (i === 0) ? 'primary' : 'raised'}
               aria-pressed={primary === (i === 0)}
-              onClick={() => go(scene.index, i === 0)}
+              onClick={() => go(scene.index, id)}
             >
               {label}
             </button>
           ))}
         </div>
       )}
+      <div className="idea">
+        <Icon name="bulb" size={20} />
+        <div>
+          <b>{title}</b>
+          {body}
+        </div>
+      </div>
+    </>
+  )
+}
+export function PositionPicker({ scene, go }: Pick<Nav, 'scene' | 'go'>) {
+  return (
+    <div role="group" aria-label="Select a position" className="tokenSwitch">
+      {positions.map((position) => {
+        const selected = scene.variant.id === String(position)
+        return (
+          <button
+            key={position}
+            className={selected ? 'primary' : 'raised'}
+            aria-pressed={selected}
+            aria-label={'Position ' + position}
+            onClick={() => {
+              if (!selected) go(scene.index, String(position))
+            }}
+          >
+            {position}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+function AttentionDetails({ scene }: Nav) {
+  const [title, body] = insight(scene.step.key, scene.variant.id)
+  return (
+    <>
+      <p>{scene.step.explanation}</p>
       <div className="idea">
         <Icon name="bulb" size={20} />
         <div>
@@ -245,12 +302,14 @@ export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolea
         </div>
         <h2 id="guide-title">{step.heading}</h2>
         {step.key === 'check' ? (
-          <Check {...props} />
+          <Check key={scene.variant.id} {...props} />
         ) : step.key === 'predict' ? (
           <>
             <p>{step.explanation}</p>
             <Predict scene={scene} />
           </>
+        ) : scene.id === 'L03' ? (
+          <AttentionDetails {...props} />
         ) : scene.id === 'L02' ? (
           <TokenDetails {...props} />
         ) : (

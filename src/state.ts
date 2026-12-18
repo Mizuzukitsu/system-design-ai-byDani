@@ -12,18 +12,26 @@ function emptyRecord() {
   }
 }
 export type LessonProgress = ReturnType<typeof emptyRecord>
+function lessonRecords(saved?: Partial<Record<LessonId, LessonProgress>>) {
+  const ids = Object.keys(lessons) as LessonId[]
+  return Object.fromEntries(ids.map((id) => [id, record(id, saved?.[id])])) as Record<
+    LessonId,
+    LessonProgress
+  >
+}
 export const initial = {
   last: '#/learn/L01/predict',
-  records: { L01: emptyRecord(), L02: emptyRecord() },
+  records: lessonRecords(),
   dark: false,
   large: false,
   reduced: false,
 }
 export type Progress = typeof initial
 
-export function route(id: LessonId, index: number, primary = true) {
+export function route(id: LessonId, index: number, variant?: string) {
   const { keys, guide, lesson } = lessons[id]
-  const query = primary ? '' : '?' + guide.query + '=' + lesson.variants[1].id
+  const query =
+    !variant || variant === lesson.variants[0].id ? '' : '?' + guide.query + '=' + variant
   return '#/learn/' + id + '/' + keys[index] + query
 }
 export function parse(hash: string) {
@@ -63,10 +71,7 @@ export function restore(raw: string | null): Progress {
     const data = JSON.parse(raw)
     return {
       last: typeof data.last === 'string' && parse(data.last) ? data.last : initial.last,
-      records: {
-        L01: record('L01', data.records?.L01 ?? data),
-        L02: record('L02', data.records?.L02),
-      },
+      records: lessonRecords(data.records ?? { L01: data }),
       dark: data.dark === true,
       large: data.large === true,
       reduced: data.reduced === true,
