@@ -1,5 +1,6 @@
-// Bundle the single-route preview so it can also be opened directly from disk.
+// Each offline preview starts at its lesson and keeps the full course navigation.
 import { readFile, writeFile } from 'node:fs/promises'
+import { lessons } from '../src/lessons.ts'
 const read = (file) => readFile('build/' + file, 'utf8')
 const html = await read('index.html')
 const jsFile = html.match(/src="\.\/(assets\/[^"]+\.js)"/)?.[1]
@@ -13,4 +14,9 @@ const result = html
   .replace(/<link rel="preload".*?>/, '')
   .replace(/<script type="module".*?<\/script>/, () => '<script type="module">' + js + '</script>')
   .replace(/<link rel="stylesheet".*?>/, () => '<style>/*' + license + '*/' + css + '</style>')
-await writeFile('build/L01.html', result)
+for (const id of Object.keys(lessons)) {
+  await writeFile(
+    'build/' + id + '.html',
+    result.replace('<html lang="en">', '<html lang="en" data-start="' + id + '">'),
+  )
+}

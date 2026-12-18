@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
-output = root / 'evidence' / 'L01'
+output = Path(os.environ.get('EVIDENCE_DIR', root / 'evidence' / 'L01'))
 output.mkdir(exist_ok=True, parents=True)
 fixture = json.loads(subprocess.check_output([
     'node', '--experimental-strip-types', '--input-type=module', '-e',
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
     p.on('pageerror', lambda e: errors.append(str(e)))
     button = lambda name: p.get_by_role('button', name=name, exact=True)
     loc = p.locator
-    storage = lambda: p.evaluate("localStorage.getItem('ai-systems.v1')")
+    storage = lambda: p.evaluate("localStorage.getItem('ai-systems.v2')")
     p.goto(url)
     expect(loc('h1')).to_have_text(fixture['title'])
     p.evaluate('document.fonts.ready')
@@ -117,16 +117,16 @@ with sync_playwright() as pw:
     button('Check').click()
     assert not loc('.guide [role=status]').count()
     button('Reveal reasoning').click()
-    assert json.loads(storage())['attempts']==0
+    assert json.loads(storage())['records']['L01']['attempts']==0
     for i in (0,2,1):
         loc('.option').nth(i).click()
         expect(loc('.guide [role=status]')).to_contain_text(fixture['check']['answers'][i]['feedback'])
-    assert json.loads(storage())['correct']
+    assert json.loads(storage())['records']['L01']['correct']
     button('Interview follow-up').click()
     loc('dialog summary').click()
     loc('dialog input').last.check()
     p.keyboard.press('Escape')
-    assert json.loads(storage())['selfScore']==3
+    assert json.loads(storage())['records']['L01']['selfScore']==3
     before=storage()
     button('Replay').click()
     assert storage()==before
@@ -138,7 +138,7 @@ with sync_playwright() as pw:
     button('Reset progress').click()
     button('Clear progress').click()
     expect(loc('.guide h2')).to_have_text('Will it remember you?')
-    assert json.loads(storage())['viewed']==['predict']
+    assert json.loads(storage())['records']['L01']['viewed']==['predict']
     print('Quiz, navigation, replay and reset passed')
     button('Search').focus()
     p.keyboard.press('Control+k')
@@ -210,7 +210,7 @@ with sync_playwright() as pw:
     p.emulate_media(forced_colors='active')
     check_size(p)
     p.close()
-    for script in ["localStorage.setItem('ai-systems.v1','{')",
+    for script in ["localStorage.setItem('ai-systems.v2','{')",
                    "Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}})"]:
         page=browser.new_page()
         page.on('pageerror',lambda e: errors.append(str(e)))

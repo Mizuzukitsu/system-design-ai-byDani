@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Folder, Icon, Mark } from './Icons'
 import content from './generated/content.json'
+import { isLesson, type LessonId } from './lessons'
 import { complete, type Progress } from './state'
 
 export const units = content.sections.flatMap((s) => s.records)
@@ -39,7 +40,12 @@ export function Header({ show, dark, toggle }: { show: Show; dark: boolean; togg
       <nav aria-label="Main">
         {tabs.map(([name, icon]) =>
           name === 'Learn' ? (
-            <a key={name} className="primary" href={location.hash || units[0].route} aria-current="page">
+            <a
+              key={name}
+              className="primary"
+              href={location.hash || units[0].route}
+              aria-current="page"
+            >
               <Icon name={icon} />
               {name}
             </a>
@@ -68,8 +74,18 @@ export function Header({ show, dark, toggle }: { show: Show; dark: boolean; togg
   )
 }
 const colors = ['#e1b46c', '#4da96b', '#9875d9', '#ec904d', '#548ed2', '#37a69e']
-export function Tree({ show, open, p }: { show: Show; open: (u: Unit) => void; p: Progress }) {
-  const count = Number(complete(p))
+export function Tree({
+  show,
+  open,
+  p,
+  active,
+}: {
+  show: Show
+  open: (u: Unit) => void
+  p: Progress
+  active: LessonId
+}) {
+  const finished = units.filter((u) => isLesson(u.id) && complete(p, u.id))
   return (
     <aside className="tree" aria-label="Course navigation">
       <div className="row">
@@ -81,7 +97,7 @@ export function Tree({ show, open, p }: { show: Show; open: (u: Unit) => void; p
       </div>
       <div className="folders">
         {content.sections.map(({ id, title, records }, i) => (
-          <details key={id} open={!i}>
+          <details key={id} open={records.some((u) => u.id === active)}>
             <summary>
               <Icon name="right" size={13} />
               <Folder color={colors[i]} />
@@ -89,7 +105,7 @@ export function Tree({ show, open, p }: { show: Show; open: (u: Unit) => void; p
                 {id}. {title}
               </span>
               <small>
-                {i ? 0 : count}/{records.length}
+                {finished.filter((u) => u.section === id).length}/{records.length}
               </small>
             </summary>
             <div className="branches">
@@ -97,9 +113,9 @@ export function Tree({ show, open, p }: { show: Show; open: (u: Unit) => void; p
                 <button
                   key={u.id}
                   onClick={() => open(u)}
-                  aria-current={u.id === 'L01' ? 'page' : undefined}
+                  aria-current={u.id === active ? 'page' : undefined}
                 >
-                  <Icon name={u.id === 'L01' && count ? 'check' : 'doc'} size={14} />
+                  <Icon name={finished.includes(u) ? 'check' : 'doc'} size={14} />
                   {u.title}
                 </button>
               ))}
@@ -110,7 +126,7 @@ export function Tree({ show, open, p }: { show: Show; open: (u: Unit) => void; p
       <button className="card row progress" onClick={() => show('Progress')}>
         <span>Progress</span>
         <strong>
-          {count} / {units.filter((u) => u.assessment === 'check').length}{' '}
+          {finished.length} / {units.filter((u) => u.assessment === 'check').length}{' '}
           <Icon name="right" size={13} />
         </strong>
       </button>
@@ -128,9 +144,11 @@ export function Explore({
   panel,
   show,
   open,
+  active,
   quickCheck,
 }: {
-  quickCheck: () => void
+  active: LessonId
+  quickCheck: (id: LessonId) => void
   panel: Panel
   show: Show
   open: (u: Unit) => void
@@ -143,22 +161,28 @@ export function Explore({
         <p>{panel.id} · Course preview</p>
         <p>{panel.outcome}</p>
         <p>
-          {panel.assessment === 'case' ? 'The interview and worked design' : 'The interactive lesson'}{' '}
+          {panel.assessment === 'case'
+            ? 'The interview and worked design'
+            : 'The interactive lesson'}{' '}
           will be available in a later build.
         </p>
-        <button className="primary" onClick={() => open(units[0])}>
-          Back to L01
+        <button className="primary" onClick={() => open(units.find((u) => u.id === active)!)}>
+          Back to {active}
         </button>
       </>
     )
   if (panel === 'Practice' || panel === 'Blueprints')
     return (
       <>
-        {panel === 'Practice' && (
-          <button className="item" onClick={quickCheck}>
-            L01 · Quick check <Icon name="arrow" />
-          </button>
-        )}
+        {panel === 'Practice' &&
+          units.map(
+            ({ id }) =>
+              isLesson(id) && (
+                <button key={id} className="item" onClick={() => quickCheck(id)}>
+                  {id} · Quick check <Icon name="arrow" />
+                </button>
+              ),
+          )}
         <h3>{panel === 'Practice' ? 'Mock interviews' : 'Worked designs'} · Preview</h3>
         {units
           .filter((u) => u.assessment === 'case')
@@ -171,7 +195,9 @@ export function Explore({
       </>
     )
   const glossary = panel === 'Cheatsheets'
-  const matches = content.terms.filter((t) => (t.term + ' ' + t.definition).toLowerCase().includes(q))
+  const matches = content.terms.filter((t) =>
+    (t.term + ' ' + t.definition).toLowerCase().includes(q),
+  )
   const results = units.filter(
     (u) =>
       [u.id, u.title, u.question, u.outcome, aliases[u.id], content.sections[+u.section - 1].title]
@@ -206,10 +232,12 @@ export function Explore({
         : results.map((u) => (
             <button className="item" key={u.id} onClick={() => open(u)}>
               {u.id} · {u.title}
-              <small>{u.id === 'L01' ? 'Learn' : 'Preview'}</small>
+              <small>{isLesson(u.id) ? 'Learn' : 'Preview'}</small>
             </button>
           ))}
-      {!(glossary ? matches : results).length && <p>No matches. Try “training” or “context window”.</p>}
+      {!(glossary ? matches : results).length && (
+        <p>No matches. Try “training” or “context window”.</p>
+      )}
     </>
   )
 }

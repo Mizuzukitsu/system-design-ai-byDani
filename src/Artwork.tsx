@@ -55,7 +55,10 @@ function Shadow({ y }: { y: number }) {
 function Layer({ y }: { y: number }) {
   return (
     <g transform={'translate(0 ' + y + ')'}>
-      <path d="M-94 0V15Q-94 19 -88 22L-12 60Q0 66 12 60L88 22Q94 19 94 15V0Z" fill="url(#violet)" />
+      <path
+        d="M-94 0V15Q-94 19 -88 22L-12 60Q0 66 12 60L88 22Q94 19 94 15V0Z"
+        fill="url(#violet)"
+      />
       <path d="M0 47V62L10 60 88 21Q93 19 93 15V1Z" fill="#66418c" opacity=".16" stroke="none" />
       <path d={diamond} fill="url(#lilac)" />
       <path d="M-87 2L-10 41Q0 46 10 41L87 2" fill="none" stroke="#fff" opacity=".75" />
@@ -139,7 +142,12 @@ export function Tray({ blue, filled }: { blue: boolean; filled: boolean }) {
         d="M-94 0V29Q-94 34 -87 37L-12 75Q0 81 12 75L87 37Q94 34 94 29V0Q94 3 88 6L12 44Q0 50 -12 44L-25 37.5L-29 44Q-31 48 -37 45L-66 30Q-70 28 -71 23L-73 13.5L-88 6Q-94 3 -94 0Z"
         fill={side}
       />
-      <path d="M0 48V77L10 74L87 36Q93 33 93 29V4L88 7L11 46Z" stroke="none" fill={deep} opacity=".39" />
+      <path
+        d="M0 48V77L10 74L87 36Q93 33 93 29V4L88 7L11 46Z"
+        stroke="none"
+        fill={deep}
+        opacity=".39"
+      />
       <path
         d="M-89 11L-77 17 M-21 45L-11 50Q0 55 11 50L87 12"
         fill="none"
@@ -172,6 +180,49 @@ export function Profile() {
       <circle r="16" cx="23" cy="13" fill="#fffaf0" />
       <circle r="4" cx="23" cy="8" fill="#cee7ae" />
       <path d="M15 22Q15 11 23 14Q31 11 31 22Z" fill="#cee7ae" />
+    </g>
+  )
+}
+
+// A paper feed and a single output slot keep the split hidden until the learner steps forward.
+export function Tokenizer() {
+  return (
+    <g stroke={ink} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+      <Shadow y={49} />
+      <path
+        d="M-94 -5V34Q-94 40 -86 44L-10 82Q0 87 10 82L86 44Q94 40 94 34V-5Z"
+        fill="url(#violet)"
+      />
+      <path d="M0 39V84L10 81L86 43Q93 39 93 34V-4Z" fill="#624592" opacity=".22" stroke="none" />
+      <path d="M-94 22Q-94 28 -86 32L-10 70Q0 75 10 70L86 32Q94 28 94 22" fill="none" />
+      <path d={diamond} transform="translate(0 -5)" fill="url(#lilac)" />
+      <path d="M-87 -3L-9 36Q0 40 9 36L87 -3" fill="none" stroke="#fff" />
+      <path d="M-65 -21L-56 -26 13 9 4 14Z" fill="#53465e" />
+      <path d="M-60 -22V-66Q-60 -83 -43 -76L10 -50Q-1 -53 -1 -36V8Z" fill="url(#paper)" />
+      <path
+        d="M-47 -78L11 -49Q21 -44 21 -34L11 -29Q11 -40 2 -43L-60 -73Q-56 -81 -47 -78Z"
+        fill="#ede3d9"
+      />
+      <g transform="translate(-49 -54) skewY(26.56)" stroke="#9579bf" strokeWidth="3.5">
+        <path d="M0 0H35M0 10H22M0 20H32" />
+      </g>
+      <g transform="translate(31 -17) skewY(26.56)" strokeWidth="1.5">
+        <rect x="-5" y="-8" width="38" height="16" rx="8" fill="#b69ad3" />
+        <circle cx="4" r="4" fill="#bcec90" />
+        <circle cx="15" r="4" fill="#ffe1a0" />
+        <circle cx="25" r="3" fill="#fffcf2" />
+      </g>
+      <path d="M-79 13L-14 45V54L-79 22Z" fill="#473657" />
+      <path
+        d="M-71 21L-22 45Q-25 55 -41 60L-68 70 -117 46 -92 37Q-76 31 -71 21Z"
+        fill="url(#paper)"
+      />
+      <path d="M-107 44L-68 63M-96 40L-57 59" stroke="#b49ad7" strokeWidth="3" />
+      <g transform="translate(21 44) skewY(-26.56)" strokeWidth="2">
+        <rect width="32" height="14" rx="3" fill="#fcf7ed" />
+        <path d="M7 7H25" stroke="#8971b0" strokeWidth="4" />
+        <path d="M44 3V11M49 3V11M54 3V11M59 3V11" stroke="#4b355e" />
+      </g>
     </g>
   )
 }

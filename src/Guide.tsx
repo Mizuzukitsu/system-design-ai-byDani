@@ -1,11 +1,16 @@
 import { useState } from 'react'
-import { lesson, prediction, labels, goals, keys, type Step } from '../fixtures/L01'
+import { lesson as profileLesson } from '../fixtures/L01'
+import { examples } from '../fixtures/L02'
 import { Icon } from './Icons'
 import type { Show } from './Course'
-import type { Progress } from './state'
+import type { Scene } from './state'
 
-type Nav = { index: number; go: (i: number, profile?: boolean) => void; show: Show }
-export function Controls({ index, go, show }: Nav) {
+type Nav = { scene: Scene; go: (i: number, primary?: boolean) => void; show: Show }
+export function Controls({ scene, go, show }: Nav) {
+  const {
+    index,
+    data: { keys, labels },
+  } = scene
   const end = index === keys.length - 1
   return (
     <div className="controls">
@@ -21,7 +26,8 @@ export function Controls({ index, go, show }: Nav) {
   )
 }
 
-function Predict() {
+function Predict({ scene }: Pick<Nav, 'scene'>) {
+  const { prediction } = scene.data
   const [pick, set] = useState<number>()
   return (
     <>
@@ -43,16 +49,20 @@ function Predict() {
   )
 }
 function Check({
+  scene,
   go,
   show,
   attempt,
 }: {
+  scene: Scene
   go: Nav['go']
   show: Show
   attempt: (correct: boolean) => void
 }) {
   const [choice, pick] = useState<number>()
+  const { lesson, guide, keys } = scene.data
   const answers = lesson.check.answers
+  const solution = answers.find((answer) => answer.correct)!
   return (
     <>
       <p>{lesson.check.question}</p>
@@ -76,14 +86,17 @@ function Check({
         </button>
       ) : (
         <>
-          <p className={choice < 0 ? '' : answers[choice].correct ? 'success' : 'caution'} role="status">
+          <p
+            className={choice < 0 ? '' : answers[choice].correct ? 'success' : 'caution'}
+            role="status"
+          >
             <strong>
               {choice < 0 ? 'Answer' : answers[choice].correct ? 'Correct' : 'Try again'} ·{' '}
             </strong>
-            {answers[choice < 0 ? 1 : choice].feedback}
+            {(choice < 0 ? solution : answers[choice]).feedback}
           </p>
-          <button className="link" onClick={() => go(3)}>
-            Revisit the profile
+          <button className="link" onClick={() => go(keys.indexOf(guide.revisit))}>
+            {guide.retry}
           </button>
         </>
       )}
@@ -93,7 +106,8 @@ function Check({
     </>
   )
 }
-function Details({ index, step, go }: Nav & { step: Step }) {
+function ProfileDetails({ scene, go }: Nav) {
+  const { index, step } = scene
   const on = !!step.metrics[2].value
   const ideas = [
     null,
@@ -119,7 +133,6 @@ function Details({ index, step, go }: Nav & { step: Step }) {
   return (
     <>
       <p>{step.explanation}</p>
-      {!index && <Predict />}
       {(index === 3 || index === 4) && (
         <button className="switch" role="switch" aria-checked={on} onClick={() => go(3, !on)}>
           <i />
@@ -137,7 +150,7 @@ function Details({ index, step, go }: Nav & { step: Step }) {
             </tr>
           </thead>
           <tbody>
-            {lesson.variants.map(({ id, steps }) => (
+            {profileLesson.variants.map(({ id, steps }) => (
               <tr key={id} className={(id === 'on') === on ? 'current' : ''}>
                 <td>{id}</td>
                 <td>{steps[3].metrics[2].value}</td>
@@ -159,17 +172,90 @@ function Details({ index, step, go }: Nav & { step: Step }) {
     </>
   )
 }
-export function Guide(props: Nav & { step: Step; p: Progress; attempt: (correct: boolean) => void }) {
-  const { step, index, go, show, p, attempt } = props
+function TokenDetails({ scene, go }: Nav) {
+  const { step, primary, data } = scene
+  const ideas: Record<string, [string, string]> = {
+    split: [
+      'Try it',
+      'Select a token in the diagram. Which characters light up when you select the last one?',
+    ],
+    ids: [
+      'Teaching IDs',
+      'These numbers are labels in a fictional vocabulary. Use the tokenizer paired with your model.',
+    ],
+    decode: [
+      'A space is part of the text',
+      'Here the decoder restores every character. Some real tokenizers change the text before they split it.',
+    ],
+    compare: primary
+      ? [
+          'What stays fixed?',
+          'Keep the message unchanged. Which part can B represent with fewer tokens?',
+        ]
+      : [
+          'Count the request',
+          'The count fell from ' +
+            examples.a.count +
+            ' to ' +
+            examples.b.count +
+            ' tokens. For a real limit, count the full formatted chat, including any role markers.',
+        ],
+  }
+  const [title, body] = ideas[step.key]
+  return (
+    <>
+      <p>{step.explanation}</p>
+      {step.key === 'compare' && (
+        <div className="tokenSwitch" role="group" aria-label="Choose a tokenizer">
+          {data.lesson.variants.map(({ label }, i) => (
+            <button
+              key={label}
+              className={primary === (i === 0) ? 'primary' : 'raised'}
+              aria-pressed={primary === (i === 0)}
+              onClick={() => go(scene.index, i === 0)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="idea">
+        <Icon name="bulb" size={20} />
+        <div>
+          <b>{title}</b>
+          {body}
+        </div>
+      </div>
+    </>
+  )
+}
+export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolean) => void }) {
+  const { scene, viewed, show } = props
+  const {
+    step,
+    index,
+    data: { keys, goals, guide },
+  } = scene
   return (
     <aside className="rail" aria-label="Lesson guide">
-      <section className="card guide">
+      <section className="card guide" id="guide" tabIndex={-1} aria-labelledby="guide-title">
         <div className="row eyebrow">
           Step {index + 1} / {keys.length}
-          <b className={'pill phase phase' + index}>{step.status}</b>
+          <b className={'pill phase phase' + step.status.split(' ')[0]}>{step.status}</b>
         </div>
-        <h2>{step.heading}</h2>
-        {step.key === 'check' ? <Check go={go} show={show} attempt={attempt} /> : <Details {...props} />}
+        <h2 id="guide-title">{step.heading}</h2>
+        {step.key === 'check' ? (
+          <Check {...props} />
+        ) : step.key === 'predict' ? (
+          <>
+            <p>{step.explanation}</p>
+            <Predict scene={scene} />
+          </>
+        ) : scene.id === 'L02' ? (
+          <TokenDetails {...props} />
+        ) : (
+          <ProfileDetails {...props} />
+        )}
         <div className="bottom">
           <button className="link notes" onClick={() => show('Lesson notes')}>
             <Icon name="info" />
@@ -185,8 +271,8 @@ export function Guide(props: Nav & { step: Step; p: Progress; attempt: (correct:
         <h3 className="eyebrow">You’ll learn</h3>
         {goals.map((goal, i) => (
           <div key={goal}>
-            <span className={p.viewed.includes(keys[i + 1]) ? 'done' : ''}>
-              {p.viewed.includes(keys[i + 1]) && <Icon name="check" size={13} />}
+            <span className={viewed.includes(guide.goalSteps[i]) ? 'done' : ''}>
+              {viewed.includes(guide.goalSteps[i]) && <Icon name="check" size={13} />}
             </span>
             {goal}
           </div>
@@ -195,7 +281,11 @@ export function Guide(props: Nav & { step: Step; p: Progress; attempt: (correct:
     </aside>
   )
 }
-export function Timeline({ index, go, viewed }: { index: number; go: Nav['go']; viewed: string[] }) {
+export function Timeline({ scene, go, viewed }: Nav & { viewed: string[] }) {
+  const {
+    index,
+    data: { labels, keys },
+  } = scene
   return (
     <nav className="card timeline" aria-label="Lesson steps">
       <div className="row">

@@ -629,15 +629,14 @@ figcaption {
   padding: 1px 8px;
   font-size: 11px;
 }
-.phase1,
-.phase2 {
+.phaseMechanism {
   background: var(--sky);
 }
-.phase3 {
+.phaseExperiment {
   background: var(--apricot);
 }
-.phase4,
-.phase5 {
+.phaseResult,
+.phaseQuick {
   background: var(--mint);
 }
 h2 {
@@ -1158,4 +1157,79 @@ dialog .tree {
   .drawing {
     margin-top: 9px;
   }
+}
+
+/* Token tape and vocabulary controls */
+.spaceKey,
+.tokenSwitch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spaceKey {
+  font-size: 13px;
+  font-weight: 600;
+}
+.tokenSwitch {
+  margin-bottom: 16px;
+}
+.tokenSwitch button {
+  flex: 1;
+  font-size: 13px;
+  padding-inline: 5px;
+  min-height: 44px;
+}
+.tokenButton {
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  color: #27221f;
+  font-weight: 800;
+  gap: 2px;
+  border-radius: 11px;
+}
+.tokenButton:hover:not(:disabled) {
+  background: #fff4;
+}
+.tokenButton:focus-visible {
+  outline: 3px dashed #27221f;
+  outline-offset: -6px;
+}
+.tokenTile:has(:hover) {
+  filter: drop-shadow(0 3px 3px #4e391a30);
+}
+.spaceMark {
+  border: 2px solid currentColor;
+  border-top: 0;
+  width: .55em;
+  height: .3em;
+  margin-top: .5em;
+}
+.join {
+  margin: 8px auto;
+  font-size: 16px;
+  min-height: 44px;
+  padding-inline: 14px;
+}
+
+.jumpGuide {
+  display: none;
+}
+@media (max-width: 960px) {
+  .jumpGuide {
+    display: flex;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .guide {
+    scroll-margin-top: 56px;
+  }
+}
+@media (max-width: 799px) {
+  .guide {
+    scroll-margin-top: 8px;
+  }
+}
+:root:has(.stage[data-reduced='true']) button {
+  transition: none;
 }
