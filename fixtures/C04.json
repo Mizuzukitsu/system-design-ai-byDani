@@ -1,0 +1,412 @@
+{
+  "id": "C04",
+  "section": "Context Engineering",
+  "title": "Who runs the tool?",
+  "objective": "Distinguish two model turns from an authorised tool execution or a blocked proposal.",
+  "prerequisites": [
+    "C02",
+    "C03"
+  ],
+  "sources": [
+    "CALL",
+    "TOOL",
+    "AUTH"
+  ],
+  "scene": "tool-execution",
+  "assumptions": [
+    "Simulated calendar in the user’s known local time zone.",
+    "An application-managed function returns one observation. The harness sends denials to the model for wording."
+  ],
+  "variants": [
+    {
+      "id": "allow",
+      "label": "Allow read",
+      "steps": [
+        {
+          "key": "ask",
+          "heading": "Are you free at 14:00?",
+          "explanation": "The harness is the code running the assistant. It receives a question but has no calendar evidence yet.",
+          "transcript": "User asks harness (Today at 14:00).",
+          "events": [
+            {
+              "actor": "User",
+              "verb": "asks",
+              "target": "harness",
+              "payload": "Today at 14:00"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 0,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "pending"
+        },
+        {
+          "key": "propose",
+          "heading": "One request to read",
+          "explanation": "The model names the operation and supplies a time. The calendar has received nothing yet.",
+          "transcript": "Harness sends context to model (question and free/busy definition). Model returns proposal to harness (call_7, check 14:00).",
+          "events": [
+            {
+              "actor": "Harness",
+              "verb": "sends context to",
+              "target": "model",
+              "payload": "question and free/busy definition"
+            },
+            {
+              "actor": "Model",
+              "verb": "returns proposal to",
+              "target": "harness",
+              "payload": "call_7, check 14:00"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "pending"
+        },
+        {
+          "key": "check",
+          "heading": "Can the read run?",
+          "explanation": "Trusted code checks the signed-in user and calendar scope. Predict the number of reads before moving on.",
+          "transcript": "Harness checks policy (read access allowed).",
+          "events": [
+            {
+              "actor": "Harness",
+              "verb": "checks",
+              "target": "policy",
+              "payload": "read access allowed"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "allowed"
+        },
+        {
+          "key": "execute",
+          "heading": "Read the slot",
+          "explanation": "The adapter reads free/busy information for the authorised calendar.",
+          "transcript": "Harness requests availability from calendar (14:00).",
+          "events": [
+            {
+              "actor": "Harness",
+              "verb": "requests availability from",
+              "target": "calendar",
+              "payload": "14:00"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 1,
+              "unit": "reads"
+            }
+          ],
+          "status": "allowed"
+        },
+        {
+          "key": "return",
+          "heading": "Pair the observation",
+          "explanation": "The harness sends the result back with the original call ID. The next model turn can now use it.",
+          "transcript": "Calendar returns availability to harness (free). Harness sends observation to model (call_7 free).",
+          "events": [
+            {
+              "actor": "Calendar",
+              "verb": "returns availability to",
+              "target": "harness",
+              "payload": "free"
+            },
+            {
+              "actor": "Harness",
+              "verb": "sends observation to",
+              "target": "model",
+              "payload": "call_7 free"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 1,
+              "unit": "reads"
+            }
+          ],
+          "status": "allowed"
+        },
+        {
+          "key": "answer",
+          "heading": "You are free at 14:00.",
+          "explanation": "The assistant has made no booking.",
+          "transcript": "Model returns text to harness (You are free at 14:00.). Harness replies to user (You are free at 14:00.).",
+          "events": [
+            {
+              "actor": "Model",
+              "verb": "returns text to",
+              "target": "harness",
+              "payload": "You are free at 14:00."
+            },
+            {
+              "actor": "Harness",
+              "verb": "replies to",
+              "target": "user",
+              "payload": "You are free at 14:00."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 2,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 1,
+              "unit": "reads"
+            }
+          ],
+          "status": "allowed"
+        }
+      ]
+    },
+    {
+      "id": "deny",
+      "label": "Deny read",
+      "steps": [
+        {
+          "key": "ask",
+          "heading": "Are you free at 14:00?",
+          "explanation": "The harness is the code running the assistant. It receives a question but has no calendar evidence yet.",
+          "transcript": "User asks harness (Today at 14:00).",
+          "events": [
+            {
+              "actor": "User",
+              "verb": "asks",
+              "target": "harness",
+              "payload": "Today at 14:00"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 0,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "pending"
+        },
+        {
+          "key": "propose",
+          "heading": "One request to read",
+          "explanation": "The model names the operation and supplies a time. The calendar has received nothing yet.",
+          "transcript": "Harness sends context to model (question and free/busy definition). Model returns proposal to harness (call_7, check 14:00).",
+          "events": [
+            {
+              "actor": "Harness",
+              "verb": "sends context to",
+              "target": "model",
+              "payload": "question and free/busy definition"
+            },
+            {
+              "actor": "Model",
+              "verb": "returns proposal to",
+              "target": "harness",
+              "payload": "call_7, check 14:00"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "pending"
+        },
+        {
+          "key": "check",
+          "heading": "Can the read run?",
+          "explanation": "Trusted code checks the signed-in user and calendar scope. Predict the number of reads before moving on.",
+          "transcript": "Harness checks policy (read access denied).",
+          "events": [
+            {
+              "actor": "Harness",
+              "verb": "checks",
+              "target": "policy",
+              "payload": "read access denied"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "denied"
+        },
+        {
+          "key": "execute",
+          "heading": "Stop at the boundary",
+          "explanation": "The harness records the denial. The calendar remains untouched.",
+          "transcript": "Harness records denial in run state (call_7 denied).",
+          "events": [
+            {
+              "actor": "Harness",
+              "verb": "records denial in",
+              "target": "run state",
+              "payload": "call_7 denied"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "denied"
+        },
+        {
+          "key": "return",
+          "heading": "Pair the observation",
+          "explanation": "The harness sends the result back with the original call ID. The next model turn can now use it.",
+          "transcript": "Harness sends observation to model (call_7 denied).",
+          "events": [
+            {
+              "actor": "Harness",
+              "verb": "sends observation to",
+              "target": "model",
+              "payload": "call_7 denied"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 1,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "denied"
+        },
+        {
+          "key": "answer",
+          "heading": "I could not check your calendar.",
+          "explanation": "A denied read tells us nothing about availability.",
+          "transcript": "Model returns text to harness (I could not check your calendar.). Harness replies to user (I could not check your calendar.).",
+          "events": [
+            {
+              "actor": "Model",
+              "verb": "returns text to",
+              "target": "harness",
+              "payload": "I could not check your calendar."
+            },
+            {
+              "actor": "Harness",
+              "verb": "replies to",
+              "target": "user",
+              "payload": "I could not check your calendar."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Completed model turns",
+              "value": 2,
+              "unit": "turns"
+            },
+            {
+              "name": "Calendar reads",
+              "value": 0,
+              "unit": "reads"
+            }
+          ],
+          "status": "denied"
+        }
+      ]
+    }
+  ],
+  "check": {
+    "question": "How many calendar reads occur on the denied path?",
+    "answers": [
+      {
+        "label": "Zero",
+        "correct": true,
+        "feedback": "Policy stops execution before the calendar receives a request."
+      },
+      {
+        "label": "One",
+        "correct": false,
+        "feedback": "A proposal is only a request. Replay Check and Execute."
+      },
+      {
+        "label": "Two",
+        "correct": false,
+        "feedback": "The two model turns are separate from the calendar tool. Compare both counters."
+      }
+    ]
+  },
+  "interview": {
+    "prompt": "How would you handle two tool results that finish in reverse order?",
+    "expected": "Match each result to its own call ID and check the active run revision before applying it."
+  }
+}

@@ -1,0 +1,99 @@
+# Glossary for first use
+
+Show short definitions where a term first matters. Link the unit ID to the worked example. Expand these entries in the course search index. Each group links to its evidence base.
+
+## Models and generation
+
+| Term | Simple explanation | Example |
+|---|---|---|
+| Large language model (LLM) | A trained model that processes language represented as tokens. This course focuses on models that predict a continuation one token at a time. | L01 |
+| Parameter or weight | A learned number that helps determine the model’s output. | L01 |
+| Training | Adjusting parameters using examples and a learning objective. | L01 |
+| Inference | Applying the trained model to an input to produce an output. | L01 |
+| Tokenizer | The component that maps text to token IDs and decodes them. | L02 |
+| Token | A unit in a model’s vocabulary. It may cover part of a word, punctuation or a space plus a word. | L02 |
+| Embedding | A list of numbers representing something such as a token, query or passage. | L03, R04 |
+| Transformer | A neural network architecture using attention and other layers to combine and transform information. | L03 |
+| Causal attention | A way for a position to use information from itself and permitted earlier positions. | L03 |
+| Logit | A score before normalisation. In L04 each possible next token has one. | L04 |
+| Softmax | A calculation that exponentiates scores and divides each result by their sum, producing probabilities. | L04 |
+| Temperature | A positive divisor on scores before sampling. Lower values concentrate probability on higher scores. Some APIs use zero to request greedy behaviour. | L04 |
+| Autoregressive generation | Choosing the next token, adding it to the sequence and repeating. | L05 |
+| Prefill and decode | Processing the starting prompt, then generating the continuation. | L06 |
+| KV cache | Stored key and value vectors from earlier positions that can save repeated attention work. | L06 |
+| Time to first token (TTFT) | Time from request to first relevant output token. Name the measurement point, such as the first visible text at the client. | L06 |
+| p95 and p99 | Latency thresholds at or below which roughly 95% and 99% of observations fall in a specified sample. | L07 |
+
+[Model references](SOURCES.md#model-mechanics)
+
+## Context and execution
+
+| Term | Simple explanation | Example |
+|---|---|---|
+| Context window | The bounded sequence of tokens a model can consider at a time. Check provider rules for input and generation limits. | C01, C07 |
+| System prompt | Application or platform instructions supplied in a designated role. Roles and priority depend on the API. | C02 |
+| Schema | A description of allowed fields, types and structure. | C03 |
+| Tool call | A structured request for an operation. The executor determines whether and how to run it. | C03 |
+| Model turn | One interaction with a model that can produce text or one or more requested operations. The C04 counter records completed turns. | C04 |
+| Tool result or observation | Information returned from execution or a controlled failure, associated with the relevant request. | C04 |
+| Dependency lookup | Finding the specific files, symbols, versions or records needed to understand a change. | C06 |
+| Prefix cache | Reuse of computation for a matching beginning of a model request. | C08 |
+| Compaction | Reducing the state carried into future turns while preserving important information. | C09 |
+| Handoff | A transfer of responsibility with the relevant context and outstanding obligations. | C10 |
+| Agent | A system in which a model can choose the next action based on the goal and observations. | A01 |
+| Harness | The surrounding code that supplies context, runs tools, tracks progress, enforces constraints and ends a run. | A02 |
+| Model Context Protocol (MCP) | A protocol connecting host applications through clients to servers that expose tools and other capabilities. | A03 |
+| Tenant | A customer or workspace whose data must remain within its authorised boundary. | A04 |
+| Scope | The resources and operations a permission covers. | A04 |
+| Prompt injection | Untrusted content that attempts to steer the model away from the intended task or rules. | A04 |
+| Sandbox | A restricted environment for running code with limited access to files, network and other resources. | A05 |
+| Idempotency | Repeating the same logical operation has the same intended effect as performing it once, within the defined contract. | A08 |
+| Checkpoint | Saved progress from which a job can resume. External effects can require separate verification. | A08 |
+| Revision | A version of a request, plan, file or other state. A newer revision can supersede an earlier one. | A09 |
+| Server-sent events (SSE) | An HTTP stream in which a server sends events to a client. Commands can use a separate request. | A09 |
+| Critical path | The longest chain of dependent work that determines the earliest possible completion. | A10 |
+| Subagent | A delegated worker that can perform its own sequence of model and tool steps. | A11 |
+| Backpressure | Slowing or limiting incoming work when a downstream component cannot keep up. | A12 |
+| Trace | A linked record of observable events and timings for a run. | A13 |
+
+[Context references](SOURCES.md#context-tools-and-orchestration) · [Trust boundaries](SOURCES.md#protocol-and-trust-boundaries) · [Production cases](SOURCES.md#production-and-case-contracts)
+
+## Retrieval and evaluation
+
+| Term | Simple explanation | Example |
+|---|---|---|
+| Retrieval-augmented generation (RAG) | Finding relevant material and providing it to a model for a particular response. | R01 |
+| Index | A data structure made to find records efficiently. An index may lag behind the source. | R02 |
+| Chunk | A piece of a source that can be retrieved separately. | R03 |
+| Cosine similarity | A measure of alignment between nonzero vectors. For unit-length vectors it is their dot product. | R04 |
+| Approximate nearest neighbours | A search that trades some certainty about the nearest results for efficiency. | R04 |
+| Hybrid search | Combining search signals such as words and vector similarity. | R05 |
+| Reranker | A second scoring stage that reorders shortlisted candidates. | R05 |
+| Grounding | Basing a claim on supplied evidence. Evidence can itself be stale or wrong. | R07 |
+| Abstention | Explicitly withholding a conclusion when evidence or permission is missing. | R07 |
+| Eval | A repeatable way to assess a system against tasks and expected outcomes. | E01 |
+| Fixture | The known input and initial state used for a repeatable case. | E02 |
+| Slice | A defined subgroup of examples, such as denials or long documents. | E02 |
+| Grader | A rule, person or model that scores an observable part of the result. | E03 |
+| Precision | The share of selected items that are relevant or correct. | E04 |
+| Recall | The share of all known relevant items that were selected. | E04 |
+| Regression | A previously correct behaviour that fails after a change. | E07 |
+| Shadow trial | A parallel evaluation that avoids user-facing decisions and real side effects. | E08 |
+| Canary | A limited live rollout monitored before wider exposure. | E08 |
+
+[Retrieval and evaluation references](SOURCES.md#retrieval-and-evaluation)
+
+## Backend interview terms
+
+| Term | Simple explanation | Example |
+|---|---|---|
+| Outbox | A durable record of work to send, saved in the same transaction as the state change. | P01 |
+| Cursor | A position used to continue a stream or page of results. | P01 |
+| Lease | A temporary right for one worker to process a job. A generation counter helps reject an old worker’s updates. | P01, P02 |
+| Webhook | An HTTP notification sent when an external event occurs. Delivery can repeat. | P02 |
+| Pull request | A proposed change to a repository that can be reviewed before merging. | P02 |
+| Commit SHA | A Git identifier used here to pin the exact version under review. | P02 |
+| Diff | The lines changed between two versions. | P02 |
+| Reconciliation | Comparing local intent with external evidence to resolve an uncertain outcome. | P01, P02 |
+
+[Course map](CURRICULUM.md) · [Practice rubric](practice/Rubric.md)
