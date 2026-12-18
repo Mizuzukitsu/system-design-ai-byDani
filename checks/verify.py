@@ -13,6 +13,8 @@ def headings(target):
 def checklinks():
     n=0
     for f in R.rglob('*.md'):
+        if any(part in {'.git', '.venv', 'node_modules', 'dist', 'public'} for part in f.relative_to(R).parts):
+            continue
         for path in re.findall(r'\[[^\]\n]+\]\(([^)\n]+)\)',f.read_text()):
             if path.startswith('https://'):continue
             base,_,anchor=path.partition('#')
@@ -66,6 +68,21 @@ def fixture():
         verify(sum(e['target']=='calendar' for s in steps for e in s['events'])==int(ok),'Calendar calls')
         verify(all('call_7' in steps[i]['transcript'] for i in (1,4)),'Paired call')
     print('Fixture schema, answer key and 12 semantic states checked')
+    l01=json.loads(read('fixtures/L01.json'))
+    Draft202012Validator(sc).validate(l01)
+    verify(sum(a['correct'] for a in l01['check']['answers'])==1,'L01 answer key')
+    isolated,saved=l01['variants']
+    verify(isolated['steps'][:3]==saved['steps'][:3],'Profile must not affect earlier requests')
+    for variant in l01['variants']:
+        steps=variant['steps']
+        verify(len({s['key'] for s in steps})==len(steps),'L01 unique route keys')
+        for i,step in enumerate(steps[:-1]):
+            metrics={m['name']:m['value'] for m in step['metrics']}
+            verify(metrics['Weight updates']==0,'Inference must preserve weights')
+            verify(metrics['Model requests']==min(i,2),'Profile comparison must not add requests')
+            expected=int(variant['id']=='saved' and i>=3)
+            verify(metrics['Profile facts supplied to B']==expected,'B must include exactly the selected profile facts')
+    print('L01 schema, assessment and profile-isolation invariants checked')
 def examples():
     # Independently calculated expected values for the authored fixtures.
     exps=[math.exp(math.log(x)) for x in (6,3,1)]

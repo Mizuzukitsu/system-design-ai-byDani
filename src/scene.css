@@ -1,0 +1,506 @@
+.lesson-scene {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+}
+
+.lesson-scene .scene-accessible-caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lesson-scene .scene-board {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 760 / 500;
+  min-height: 530px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.lesson-scene .scene-board::before {
+  content: "";
+  position: absolute;
+  inset: 5% 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(
+      27deg,
+      transparent 48.8%,
+      var(--border) 49.5%,
+      var(--border) 50.5%,
+      transparent 51.2%
+    ),
+    linear-gradient(
+      -27deg,
+      transparent 48.8%,
+      var(--border) 49.5%,
+      var(--border) 50.5%,
+      transparent 51.2%
+    );
+  background-size: 48px 24px;
+  mask-image: radial-gradient(ellipse at center, #0009 15%, transparent 72%);
+}
+
+.lesson-scene .scene-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lesson-scene .scene-route,
+.lesson-scene .scene-idle-route {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lesson-scene .scene-idle-route {
+  stroke: var(--muted);
+  stroke-dasharray: 4 6;
+  opacity: 0.48;
+}
+
+.lesson-scene .scene-packet {
+  fill: var(--amber);
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.lesson-scene .scene-packet.is-result {
+  fill: var(--green);
+}
+
+.lesson-scene .scene-actor {
+  position: absolute;
+  width: 26%;
+  text-align: center;
+}
+
+.lesson-scene .scene-object {
+  display: block;
+  width: 142px;
+  height: 100px;
+  max-width: 100%;
+  margin: 0 auto -8px;
+  overflow: visible;
+  --object-color: var(--blue);
+}
+
+.lesson-scene .scene-object-model {
+  --object-color: var(--lilac);
+}
+.lesson-scene .scene-object-profile {
+  --object-color: var(--green);
+}
+.lesson-scene .scene-object-calendar {
+  --object-color: var(--amber);
+}
+.lesson-scene .scene-object-user {
+  --object-color: var(--paper);
+}
+.lesson-scene .scene-ground {
+  fill: var(--ink);
+  opacity: 0.08;
+}
+.lesson-scene .scene-slab,
+.lesson-scene .scene-icon-paper,
+.lesson-scene .scene-tray-rim,
+.lesson-scene .scene-lock {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.lesson-scene .scene-slab-top {
+  fill: var(--object-color);
+}
+.lesson-scene .scene-slab-side {
+  fill: color-mix(in srgb, var(--object-color), var(--ink) 8%);
+}
+.lesson-scene .scene-slab-shade {
+  fill: color-mix(in srgb, var(--object-color), var(--ink) 16%);
+}
+.lesson-scene .scene-icon-paper {
+  fill: var(--paper);
+}
+.lesson-scene .scene-icon-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.lesson-scene .scene-tray-rim {
+  fill: var(--blue);
+}
+.lesson-scene .scene-weight {
+  fill: var(--ink);
+  opacity: 0.32;
+}
+.lesson-scene .scene-weight-strong {
+  fill: var(--ink);
+  opacity: 0.85;
+}
+.lesson-scene .scene-lock {
+  fill: var(--lilac);
+}
+
+.lesson-scene .scene-label {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 11px 10px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 5%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.lesson-scene .scene-label > strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.lesson-scene .scene-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.lesson-scene .scene-label p {
+  margin: 8px 0 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.lesson-scene .scene-label small {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lesson-scene .scene-message {
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+}
+.lesson-scene .scene-empty {
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 5px;
+  padding: 7px 4px;
+}
+.lesson-scene .scene-state,
+.lesson-scene .scene-evidence {
+  display: block;
+  border-radius: 5px;
+  padding: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.lesson-scene .scene-state {
+  background: var(--lilac);
+}
+.lesson-scene .scene-evidence.is-saved {
+  background: var(--green);
+}
+.lesson-scene .scene-evidence.is-unknown {
+  background: var(--amber);
+}
+.lesson-scene .scene-call-id {
+  display: inline-block;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.lesson-scene .scene-policy {
+  margin: 10px -3px -3px;
+  border: 1px dashed var(--ink);
+  border-radius: 6px;
+  padding: 9px 5px;
+  background: var(--stage);
+}
+.lesson-scene .scene-policy strong {
+  display: block;
+  font-size: 12px;
+}
+.lesson-scene .scene-policy small {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.lesson-scene .scene-policy.is-saved {
+  background: var(--green);
+  border-style: solid;
+}
+.lesson-scene .scene-policy.is-denied {
+  background: color-mix(in srgb, var(--danger) 15%, var(--paper));
+  border-style: solid;
+  border-width: 2px;
+}
+.lesson-scene .scene-denial-mark {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 2.5;
+}
+.lesson-scene .is-unreached .scene-slab {
+  opacity: 0.65;
+}
+.lesson-scene .is-unreached .scene-label {
+  border-style: dashed;
+}
+.lesson-scene .scene-denial-copy {
+  color: var(--ink);
+}
+
+.lesson-scene .scene-board-weights .scene-request-a {
+  left: 2%;
+  top: 42%;
+}
+.lesson-scene .scene-board-weights .scene-weights {
+  left: 36%;
+  top: 35%;
+  width: 28%;
+}
+.lesson-scene .scene-board-weights .scene-request-b {
+  right: 2%;
+  top: 42%;
+}
+.lesson-scene .scene-board-weights .scene-profile {
+  left: 36%;
+  top: 1%;
+  width: 28%;
+}
+.lesson-scene .scene-profile .scene-object {
+  width: 82px;
+  height: 57px;
+  margin-bottom: -6px;
+}
+.lesson-scene .scene-profile .scene-label {
+  padding: 8px;
+}
+.lesson-scene .scene-profile .scene-label > strong {
+  font-size: 13px;
+}
+.lesson-scene .scene-profile .scene-eyebrow {
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.lesson-scene .scene-profile .scene-evidence,
+.lesson-scene .scene-profile .scene-empty {
+  margin-top: 4px;
+  padding: 3px;
+}
+.lesson-scene .scene-profile.is-unused .scene-label {
+  border-style: dashed;
+}
+.lesson-scene .scene-profile.is-unused .scene-object {
+  opacity: 0.55;
+}
+
+.lesson-scene .scene-wire-label {
+  position: absolute;
+  border: 1px solid var(--border);
+  background: var(--stage);
+  border-radius: 5px;
+  padding: 3px 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.lesson-scene .scene-inference-a {
+  left: 32%;
+  top: 54%;
+}
+.lesson-scene .scene-inference-b {
+  left: 68%;
+  top: 54%;
+}
+.lesson-scene .scene-profile-copy {
+  left: 85.5%;
+  top: 26%;
+}
+.lesson-scene .scene-board-note {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 1%;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lesson-scene .scene-board-tools .scene-user {
+  left: 3%;
+  top: 3%;
+}
+.lesson-scene .scene-board-tools .scene-model {
+  right: 3%;
+  top: 3%;
+}
+.lesson-scene .scene-board-tools .scene-harness {
+  left: 36%;
+  top: 28%;
+  width: 28%;
+}
+.lesson-scene .scene-board-tools .scene-calendar {
+  right: 2%;
+  top: 57%;
+}
+.lesson-scene .scene-board-tools .scene-board-note {
+  right: 33%;
+  left: 3%;
+  bottom: 4%;
+}
+.lesson-scene .scene-mobile-flow,
+.lesson-scene .scene-mobile-events {
+  display: none;
+}
+
+@container (max-width: 639px) {
+  .lesson-scene .scene-board {
+    aspect-ratio: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 0;
+    font-size: 16px;
+  }
+  .lesson-scene .scene-board::before {
+    inset: 0;
+    mask-image: linear-gradient(transparent, #0006 15%, #0006 85%, transparent);
+  }
+  .lesson-scene .scene-wires,
+  .lesson-scene .scene-wire-label {
+    display: none;
+  }
+  .lesson-scene .scene-board .scene-actor {
+    position: relative;
+    inset: auto;
+    width: min(100% - 24px, 320px);
+  }
+  .lesson-scene .scene-label {
+    padding: 12px;
+  }
+  .lesson-scene .scene-label > strong,
+  .lesson-scene .scene-profile .scene-label > strong {
+    font-size: 18px;
+  }
+  .lesson-scene .scene-eyebrow,
+  .lesson-scene .scene-profile .scene-eyebrow {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+  .lesson-scene .scene-label small,
+  .lesson-scene .scene-call-id,
+  .lesson-scene .scene-state,
+  .lesson-scene .scene-evidence,
+  .lesson-scene .scene-policy strong,
+  .lesson-scene .scene-policy small {
+    font-size: 14px;
+  }
+  .lesson-scene .scene-object {
+    width: 125px;
+    height: 88px;
+  }
+  .lesson-scene .scene-profile .scene-object {
+    width: 100px;
+    height: 70px;
+  }
+  .lesson-scene .scene-request-a {
+    order: 1;
+  }
+  .lesson-scene .scene-weights {
+    order: 2;
+  }
+  .lesson-scene .scene-profile {
+    order: 3;
+  }
+  .lesson-scene .scene-request-b {
+    order: 4;
+  }
+  .lesson-scene .scene-user {
+    order: 1;
+  }
+  .lesson-scene .scene-harness {
+    order: 2;
+  }
+  .lesson-scene .scene-model {
+    order: 3;
+  }
+  .lesson-scene .scene-calendar {
+    order: 4;
+  }
+  .lesson-scene .scene-mobile-flow {
+    display: block;
+    border-top: 1px solid var(--border);
+    margin-top: 10px;
+    padding-top: 8px;
+    font-size: 12px;
+  }
+  .lesson-scene .scene-mobile-events {
+    display: block;
+    order: 5;
+    width: min(100% - 24px, 320px);
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+  .lesson-scene .scene-mobile-events p {
+    margin: 8px 0 0;
+    font-size: 14px;
+  }
+  .lesson-scene .scene-mobile-events small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .lesson-scene .scene-board-note,
+  .lesson-scene .scene-board-tools .scene-board-note {
+    position: static;
+    order: 6;
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .lesson-scene .scene-label p {
+    overflow-wrap: anywhere;
+  }
+  .lesson-scene .scene-board {
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-scene *,
+  .lesson-scene *::before,
+  .lesson-scene *::after {
+    animation: none;
+    transition: none;
+  }
+}
