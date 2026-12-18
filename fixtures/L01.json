@@ -1,0 +1,429 @@
+{
+  "id": "L01",
+  "section": "LLM",
+  "title": "What does a model learn?",
+  "objective": "Explain learned weights, training and inference using two different prompts and one unchanged model.",
+  "prerequisites": [],
+  "sources": ["LM", "GEN"],
+  "scene": "fixed-weights",
+  "assumptions": [
+    "This is a deterministic teaching fixture. The displayed replies are written examples, not live inference or guarantees about any model's response.",
+    "The same loaded model is used for A and B. No training operation runs in this example. Weights are the learned numbers used to score possible continuations.",
+    "B receives no conversation history from A. The saved variant models an application that explicitly saves nickname: Jo in a separate editable record and copies that fact into B. It does not describe any vendor's memory or data-retention policy.",
+    "Model requests count the requests represented in the selected scenario: A contributes one and B contributes one. Profile compares an alternative B, not an additional third request. Replay and switching variants make no network calls.",
+    "Weight updates count training updates performed in the worked example. Profile facts supplied counts nickname facts included in B, not records stored elsewhere. Before B is assembled, that count is zero.",
+    "LM: Google's Transformer introduction supports training changing parameter values. GEN: Hugging Face Transformers v5.27.0 Text generation shows a loaded model generating from tokenized inputs. These sources explain the model mechanism; the profile store is this lesson's application design."
+  ],
+  "variants": [
+    {
+      "id": "isolated",
+      "label": "Isolated requests",
+      "steps": [
+        {
+          "key": "predict",
+          "heading": "Will the next request know your name?",
+          "explanation": "Both message trays are empty. The block contains weights: learned numbers used by the model. Predict what a separate request B will answer after you tell request A, ‘Call me Jo’. Make your prediction before revealing the example.",
+          "transcript": "Request A is empty. Request B is empty. The model's weights are frozen. No request has been sent and no reply is shown. Predict B's answer before continuing.",
+          "events": [
+            {
+              "actor": "Learner",
+              "verb": "predicts",
+              "target": "Request B",
+              "payload": "What will a separate request answer after A receives a nickname?"
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 0, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "prediction"
+        },
+        {
+          "key": "request-a",
+          "heading": "A receives a nickname",
+          "explanation": "Request A contains ‘Call me Jo’. Inference means using the loaded weights to score possible continuations of the supplied input. The illustrative reply uses the nickname in A; this is not a training update.",
+          "transcript": "User sends Request A: Call me Jo. Model replies to Request A: Okay, I’ll call you Jo. This is a fixed illustrative reply. Request B remains empty. One model request is represented; zero weight updates have occurred.",
+          "events": [
+            {
+              "actor": "User",
+              "verb": "sends",
+              "target": "Request A",
+              "payload": "Call me Jo"
+            },
+            {
+              "actor": "Model",
+              "verb": "replies to",
+              "target": "Request A",
+              "payload": "Okay, I’ll call you Jo."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 1, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "illustrated"
+        },
+        {
+          "key": "request-b",
+          "heading": "B gets a question, not A's history",
+          "explanation": "B contains only ‘What should you call me?’ The application has not included A's messages or a saved nickname. There is no supplied evidence for Jo. Our illustrative reply identifies the missing information; a real model could instead guess or make an unsupported claim.",
+          "transcript": "User sends Request B: What should you call me? B includes no A history and no profile facts. Model replies to Request B: You have not supplied a nickname in this request. This is a fixed illustrative reply, not a guaranteed response. A and B represent two model requests using unchanged weights.",
+          "events": [
+            {
+              "actor": "User",
+              "verb": "sends",
+              "target": "Request B",
+              "payload": "What should you call me?"
+            },
+            {
+              "actor": "Application",
+              "verb": "excludes",
+              "target": "Request B",
+              "payload": "A history and saved profile"
+            },
+            {
+              "actor": "Model",
+              "verb": "replies to",
+              "target": "Request B",
+              "payload": "You have not supplied a nickname in this request."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 2, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "unsupported-nickname"
+        },
+        {
+          "key": "profile",
+          "heading": "Change what the application supplies",
+          "explanation": "With Isolated requests selected, B still contains only its question. Switch to Saved profile to compare an application that saves the nickname separately and explicitly copies it into B. This replaces B in the comparison; it does not add another request or train the model.",
+          "transcript": "Isolated comparison: Application excludes the saved profile and A history from Request B. B input: What should you call me? Illustrative B reply: You have not supplied a nickname in this request. A remains unchanged. The selected scenario still represents two model requests, zero weight updates and zero profile facts supplied to B.",
+          "events": [
+            {
+              "actor": "Application",
+              "verb": "excludes",
+              "target": "Request B",
+              "payload": "A history and saved profile"
+            },
+            {
+              "actor": "User",
+              "verb": "sends",
+              "target": "Request B",
+              "payload": "What should you call me?"
+            },
+            {
+              "actor": "Model",
+              "verb": "replies to",
+              "target": "Request B",
+              "payload": "You have not supplied a nickname in this request."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 2, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "profile-excluded"
+        },
+        {
+          "key": "compare",
+          "heading": "Different places for different changes",
+          "explanation": "Training adjusts learned weights using examples. Inference uses the loaded weights with the current input. A profile update edits an application-owned record; the application must include that record for B to use it. Here the profile is excluded and the weights stay fixed. Next, L02 explains how text becomes the token IDs a model receives.",
+          "transcript": "Definitions, not new operations: training adjusts weights; inference uses fixed loaded weights; a profile update edits a separate application record. In the isolated scenario B still receives only What should you call me? Its illustrative reply remains You have not supplied a nickname in this request. No new request or training operation occurs at Compare. Totals remain two model requests, zero weight updates and zero profile facts supplied to B.",
+          "events": [
+            {
+              "actor": "Lesson",
+              "verb": "contrasts",
+              "target": "Training",
+              "payload": "Adjusts learned weights using examples; not performed in this trace."
+            },
+            {
+              "actor": "Lesson",
+              "verb": "contrasts",
+              "target": "Inference",
+              "payload": "Uses the fixed loaded weights and current request input."
+            },
+            {
+              "actor": "Lesson",
+              "verb": "contrasts",
+              "target": "App profile",
+              "payload": "Separate editable record; excluded from B in this variant."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 2, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "compared"
+        },
+        {
+          "key": "check",
+          "heading": "What does a correct answer prove?",
+          "explanation": "Consider another run: someone shows you only B's reply, ‘I should call you Jo.’ Does that correct answer prove the model's weights changed? Choose an answer and explain what evidence you would ask to see.",
+          "transcript": "Independent check: another run returns I should call you Jo. Its input and training history have not been disclosed. Decide whether the reply alone proves that weights changed. The worked example represented two model requests; this question adds no request. Feedback is hidden until an answer or reveal.",
+          "events": [
+            {
+              "actor": "Learner",
+              "verb": "assesses",
+              "target": "Assessment",
+              "payload": "Does a correct B reply alone prove that weights changed?"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Worked example model requests",
+              "value": 2,
+              "unit": "model requests"
+            }
+          ],
+          "status": "unanswered"
+        }
+      ]
+    },
+    {
+      "id": "saved",
+      "label": "Saved profile",
+      "steps": [
+        {
+          "key": "predict",
+          "heading": "Will the next request know your name?",
+          "explanation": "Both message trays are empty. The block contains weights: learned numbers used by the model. Predict what a separate request B will answer after you tell request A, ‘Call me Jo’. Make your prediction before revealing the example.",
+          "transcript": "Request A is empty. Request B is empty. The model's weights are frozen. No request has been sent and no reply is shown. Predict B's answer before continuing.",
+          "events": [
+            {
+              "actor": "Learner",
+              "verb": "predicts",
+              "target": "Request B",
+              "payload": "What will a separate request answer after A receives a nickname?"
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 0, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "prediction"
+        },
+        {
+          "key": "request-a",
+          "heading": "A receives a nickname",
+          "explanation": "Request A contains ‘Call me Jo’. Inference means using the loaded weights to score possible continuations of the supplied input. The illustrative reply uses the nickname in A; this is not a training update.",
+          "transcript": "User sends Request A: Call me Jo. Model replies to Request A: Okay, I’ll call you Jo. This is a fixed illustrative reply. Request B remains empty. One model request is represented; zero weight updates have occurred.",
+          "events": [
+            {
+              "actor": "User",
+              "verb": "sends",
+              "target": "Request A",
+              "payload": "Call me Jo"
+            },
+            {
+              "actor": "Model",
+              "verb": "replies to",
+              "target": "Request A",
+              "payload": "Okay, I’ll call you Jo."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 1, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "illustrated"
+        },
+        {
+          "key": "request-b",
+          "heading": "B gets a question, not A's history",
+          "explanation": "B contains only ‘What should you call me?’ The application has not included A's messages or a saved nickname. There is no supplied evidence for Jo. Our illustrative reply identifies the missing information; a real model could instead guess or make an unsupported claim.",
+          "transcript": "User sends Request B: What should you call me? B includes no A history and no profile facts. Model replies to Request B: You have not supplied a nickname in this request. This is a fixed illustrative reply, not a guaranteed response. A and B represent two model requests using unchanged weights.",
+          "events": [
+            {
+              "actor": "User",
+              "verb": "sends",
+              "target": "Request B",
+              "payload": "What should you call me?"
+            },
+            {
+              "actor": "Application",
+              "verb": "excludes",
+              "target": "Request B",
+              "payload": "A history and saved profile"
+            },
+            {
+              "actor": "Model",
+              "verb": "replies to",
+              "target": "Request B",
+              "payload": "You have not supplied a nickname in this request."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 2, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 0,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "unsupported-nickname"
+        },
+        {
+          "key": "profile",
+          "heading": "The application copies a saved fact into B",
+          "explanation": "In this comparison, the application saves ‘nickname: Jo’ in a separate editable profile and copies that fact into B alongside the question. The illustrative B reply can now use supplied evidence. No A conversation history is copied and no weights change. This is an alternative B, not a third request.",
+          "transcript": "Saved comparison: Application saves nickname: Jo in App profile, using the preference supplied in A. Application copies nickname: Jo into Request B. User question in B: What should you call me? B includes this profile fact but no A conversation history. Model's illustrative B reply: I should call you Jo. This replaces isolated B in the comparison. Totals are two model requests, zero weight updates and one profile fact supplied to B.",
+          "events": [
+            {
+              "actor": "Application",
+              "verb": "saves",
+              "target": "App profile",
+              "payload": "nickname: Jo"
+            },
+            {
+              "actor": "Application",
+              "verb": "copies into",
+              "target": "Request B",
+              "payload": "nickname: Jo"
+            },
+            {
+              "actor": "User",
+              "verb": "sends",
+              "target": "Request B",
+              "payload": "What should you call me?"
+            },
+            {
+              "actor": "Model",
+              "verb": "replies to",
+              "target": "Request B",
+              "payload": "I should call you Jo."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 2, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 1,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "profile-supplied"
+        },
+        {
+          "key": "compare",
+          "heading": "Different places for different changes",
+          "explanation": "Training adjusts learned weights using examples. Inference uses the loaded weights with the current input. A profile update edits an application-owned record; the application must include that record for B to use it. Here B's input changes, not the weights. Next, L02 explains how text becomes the token IDs a model receives.",
+          "transcript": "Definitions, not new operations: training adjusts weights; inference uses fixed loaded weights; a profile update edits a separate application record. In the saved scenario B still receives nickname: Jo and What should you call me?, with no A history. Its illustrative reply remains I should call you Jo. No new request or training operation occurs at Compare. Totals remain two model requests, zero weight updates and one profile fact supplied to B.",
+          "events": [
+            {
+              "actor": "Lesson",
+              "verb": "contrasts",
+              "target": "Training",
+              "payload": "Adjusts learned weights using examples; not performed in this trace."
+            },
+            {
+              "actor": "Lesson",
+              "verb": "contrasts",
+              "target": "Inference",
+              "payload": "Uses the fixed loaded weights and current request input."
+            },
+            {
+              "actor": "Lesson",
+              "verb": "contrasts",
+              "target": "App profile",
+              "payload": "Separate editable record; nickname: Jo is explicitly supplied to B."
+            }
+          ],
+          "metrics": [
+            { "name": "Weight updates", "value": 0, "unit": "weight updates" },
+            { "name": "Model requests", "value": 2, "unit": "model requests" },
+            {
+              "name": "Profile facts supplied to B",
+              "value": 1,
+              "unit": "profile facts"
+            }
+          ],
+          "status": "compared"
+        },
+        {
+          "key": "check",
+          "heading": "What does a correct answer prove?",
+          "explanation": "Consider another run: someone shows you only B's reply, ‘I should call you Jo.’ Does that correct answer prove the model's weights changed? Choose an answer and explain what evidence you would ask to see.",
+          "transcript": "Independent check: another run returns I should call you Jo. Its input and training history have not been disclosed. Decide whether the reply alone proves that weights changed. The worked example represented two model requests; this question adds no request. Feedback is hidden until an answer or reveal.",
+          "events": [
+            {
+              "actor": "Learner",
+              "verb": "assesses",
+              "target": "Assessment",
+              "payload": "Does a correct B reply alone prove that weights changed?"
+            }
+          ],
+          "metrics": [
+            {
+              "name": "Worked example model requests",
+              "value": 2,
+              "unit": "model requests"
+            }
+          ],
+          "status": "unanswered"
+        }
+      ]
+    }
+  ],
+  "check": {
+    "question": "Does a correct answer in request B prove that the model's weights changed?",
+    "answers": [
+      {
+        "label": "Yes. Knowing the nickname proves that B learned new weights.",
+        "correct": false,
+        "feedback": "A convincing reply is not evidence of a training update. A saved profile, a repeated prompt or even a lucky guess could produce the same reply. Inspect the actual input supplied to B; establishing a weight change would also require evidence of a training update."
+      },
+      {
+        "label": "No. The reply alone is not enough evidence.",
+        "correct": true,
+        "feedback": "A stored profile, a repeated prompt or even a lucky guess could explain the correct answer. Inspect the actual input supplied to B. In our saved comparison the application explicitly copies nickname: Jo into B while the model weights stay fixed. An input-backed answer still does not guarantee every real model will follow it."
+      },
+      {
+        "label": "Yes, unless the application sent A's complete conversation history.",
+        "correct": false,
+        "feedback": "The full history is not the only possible explanation. The application can supply a single saved fact, the nickname can appear in a repeated prompt, or the model can guess. Inspect B's actual input rather than inferring a training update from its reply."
+      }
+    ]
+  },
+  "interview": {
+    "prompt": "A user changes their preferred name and later asks you to delete it. Should a training update or an application profile own this preference? Compare the work and deletion responsibilities. At senior level, defend your choice with a failure case, an observable signal and a condition that would change your design.",
+    "expected": "Mid-level: distinguish the three mechanisms. Training optimizes model weights using examples and needs a training and evaluation workflow. Inference uses the loaded weights and supplied input. For an editable user preference, prefer an application-owned record with identity-bound access, an explicit update/delete path and deliberate inclusion in requests. Profile storage, retrieval and extra input still have costs; measure them rather than inventing a price or latency ratio. Deleting the record should stop future inclusion, but it does not automatically erase copies in histories, logs, caches or backups, nor undo any separate training use. Define retention and deletion responsibility for each copy. Senior: name a failure such as a stale cached nickname reappearing after deletion or another user's profile being supplied. Inspect privacy-appropriate input provenance, profile versions and deletion checks as signals, without retaining raw personal prompts unnecessarily. Describe a design-changing condition: if preferences must not persist, use session-only input and accept that the user supplies the preference again; if a task needs a general learned capability rather than a mutable user fact, evaluate training separately. A viable alternative must explain ownership, the failure boundary and how its result would be checked."
+  }
+}
