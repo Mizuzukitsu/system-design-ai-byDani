@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AttentionDiagram } from './AttentionDiagram'
 import { TokenDiagram } from './TokenDiagram'
 import type { Scene } from './state'
-import { Model, Paint, Profile, Tray } from './Artwork'
+import { Model, Paint, Packet, Profile, Tray } from './Artwork'
 import { Icon } from './Icons'
 import { answerA, promptA, promptB, withName, withoutName } from '../fixtures/L01'
 
@@ -63,45 +64,46 @@ function Capsule({
     </g>
   )
 }
-const packetColors = ['#ffb04e', '#8fc877', '#c8a9eb']
-function Packet({ path, color, order }: { path: string; color: number; order: number }) {
-  const begin = order * 0.9 + 's'
-  return (
-    <g opacity="0" aria-hidden="true">
-      <circle r="7" stroke="var(--ink)" strokeWidth="2" fill={packetColors[color]} />
-      <animateMotion begin={begin} dur=".85s" path={path} fill="freeze" />
-      <animate
-        attributeName="opacity"
-        values="0;1;1;0"
-        keyTimes="0;0.05;0.95;1"
-        begin={begin}
-        dur=".85s"
-      />
-    </g>
-  )
+type Props = {
+  scene: Scene
+  go: (i: number, variant?: string) => void
+  reduced: boolean
+  onText: () => void
 }
-
-type Props = { scene: Scene; go: (i: number) => void; reduced: boolean; onText: () => void }
 export function Stage({ scene: current, go, reduced, onText }: Props) {
   const { step, index, id, variant } = current
   const tokens = id === 'L02'
+  const attention = id === 'L03'
+  const mask = attention && step.key === 'mask'
+  const reading = mask || (attention && step.key === 'check')
+  const word = Number(variant.id)
+  const last = word === current.data.lesson.variants.length
+  const [vectors, setVectors] = useState(false)
+  useLayoutEffect(() => setVectors(false), [mask])
+  const transcript =
+    mask && vectors
+      ? step.transcript + ' ' + step.events.map((event) => event.payload).join('. ')
+      : step.transcript
+  const metricIcons = {
+    L01: ['chat', 'lock', 'user'],
+    L02: ['keyboard', 'doc', 'grid'],
+    L03: ['grid', 'target', 'lock'],
+  } as const
   const small = useMedia('(max-width: 560px)')
   const svg = useRef<SVGSVGElement>(null)
   const [paused, setPaused] = useState(false)
   const [replay, setReplay] = useState(0)
   useLayoutEffect(() => setReplay(0), [step])
   const scene = [id, step.key, variant.id].join(':')
-  const compact = tokens || index < 3
-  const portrait = compact ? '0 0 370 460' : '0 0 370 540'
-  const run = () => {
-    svg.current?.setCurrentTime(0)
-    setPaused(false)
-    setReplay((n) => n + 1)
-  }
+  const compact = tokens || (attention ? step.key !== 'attend' && !(mask && vectors) : index < 3)
+  const wordView = reading && !(mask && vectors)
+  const portrait = wordView ? '0 0 370 360' : compact ? '0 0 370 460' : '0 0 370 540'
+  const run = () => setReplay((n) => n + 1)
+  // Rewind after the reveal delays have been applied to the new SVG elements.
   useLayoutEffect(() => {
     setPaused(false)
     svg.current?.setCurrentTime(0)
-  }, [scene, reduced, small])
+  }, [scene, reduced, small, vectors, replay])
   useLayoutEffect(() => {
     const sync = () => {
       if (paused || document.hidden) svg.current?.pauseAnimations()
@@ -116,6 +118,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
     <figure
       className="stage"
       data-reduced={reduced}
+      data-scene={current.data.lesson.scene}
       tabIndex={0}
       aria-label="Interactive diagram"
       onKeyDown={(e) => {
@@ -129,22 +132,15 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
     >
       <div className="tools">
         <div className="metrics">
-          {step.metrics.slice(0, tokens || index >= 2 ? 3 : 2).map((m, i) => (
+          {step.metrics.slice(0, id === 'L01' && index < 2 ? 2 : 3).map((m, i) => (
             <div className="metric" key={m.name}>
               <span>
-                <Icon
-                  name={
-                    tokens
-                      ? (['keyboard', 'doc', 'grid'] as const)[i]
-                      : (['chat', 'lock', 'user'] as const)[i]
-                  }
-                  size={13}
-                />
+                <Icon name={metricIcons[id][i]} size={13} />
                 {m.name}
               </span>
               <strong>
                 {m.value}
-                {!tokens && !i && <small> / 2</small>}
+                {id === 'L01' && !i && <small> / 2</small>}
               </strong>
             </div>
           ))}
@@ -167,16 +163,30 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
           )}
         </div>
       </div>
-      <div className={compact ? 'drawing short' : 'drawing'}>
+      <div className={wordView ? 'drawing reading' : compact ? 'drawing short' : 'drawing'}>
         <svg
-          key={scene}
+          key={attention ? step.key : scene}
           ref={svg}
-          role={tokens ? 'group' : 'img'}
+          role={id === 'L01' ? 'img' : 'group'}
           aria-labelledby="picture-title"
           aria-describedby="description"
           viewBox={small ? portrait : '0 0 760 490'}
         >
-          {tokens ? (
+          {attention ? (
+            <AttentionDiagram
+              vectors={mask && vectors}
+              replay={replay > 0}
+              scene={current}
+              small={small}
+              reduced={reduced}
+              select={(position) => {
+                if (step.key === 'predict') {
+                  svg.current?.closest('figure')?.focus({ preventScroll: true })
+                  go(index + 1)
+                } else go(index, String(position))
+              }}
+            />
+          ) : tokens ? (
             <TokenDiagram
               scene={current}
               small={small}
@@ -191,11 +201,58 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
           )}
         </svg>
       </div>
-      {!tokens && small && index >= 1 && index <= 3 && (
+      {reading && (
+        <div className="wordControls" role="group" aria-label="Read word by word">
+          <button
+            className="raised"
+            disabled={word === 1}
+            onClick={() => go(index, String(word - 1))}
+          >
+            <Icon name="arrow" turn={180} />
+            Previous word
+          </button>
+          <button
+            className={last ? 'raised' : 'primary'}
+            onClick={() => go(index, String(last ? 1 : word + 1))}
+          >
+            {last ? 'Start over' : 'Reveal next word'}
+            <Icon name={last ? 'replay' : 'arrow'} />
+          </button>
+        </div>
+      )}
+      {id === 'L01' && small && index >= 1 && index <= 3 && (
         <strong className="sequence">{sequence(current)}</strong>
       )}
       <figcaption>
-        {tokens ? (
+        {mask ? (
+          <button
+            className="vectorToggle"
+            aria-pressed={vectors}
+            onClick={() => {
+              setReplay(0)
+              setVectors(!vectors)
+            }}
+          >
+            <Icon name="grid" />
+            {vectors ? 'Hide vectors' : 'Show vectors'}
+          </button>
+        ) : attention ? (
+          <span className="spaceKey">
+            <svg
+              aria-hidden="true"
+              width="17"
+              height="15"
+              viewBox="0 0 17 15"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="1.5"
+            >
+              <rect x="1" y="1" width="15" height="13" rx="3" />
+              <rect x="4" y="4" width="9" height="7" rx="1" />
+            </svg>
+            Selected
+          </span>
+        ) : tokens ? (
           <span className="spaceKey">
             <svg aria-hidden="true" width="17" height="14" viewBox="0 0 17 14">
               <path d="M2 5V11H15V5" stroke="currentColor" fill="none" strokeWidth="2" />
@@ -209,7 +266,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
             <span>Profile</span>
           </div>
         )}
-        {tokens && (
+        {id !== 'L01' && (
           <button
             className="jumpGuide"
             onClick={() => {
@@ -218,7 +275,11 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
               guide?.scrollIntoView({ block: 'start' })
             }}
           >
-            {step.key === 'check' ? 'Answer' : step.key === 'predict' ? 'Predict' : 'Guide'}
+            {step.key === 'check' && (!reading || last)
+              ? 'Answer'
+              : step.key === 'predict'
+                ? 'Predict'
+                : 'Guide'}
             <Icon name="arrow" turn={90} />
           </button>
         )}
@@ -229,12 +290,12 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
       </figcaption>
       {reduced && replay > 0 && (
         <div className="staticReplay">
-          Replay {replay} · {step.transcript}
+          Replay {replay} · {transcript}
         </div>
       )}
       <span className="sr" role="status">
         {replay ? 'Replay ' + replay + '. ' : ''}
-        {step.heading}. {step.transcript}
+        {step.heading}. {transcript}
       </span>
     </figure>
   )

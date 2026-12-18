@@ -32,7 +32,7 @@ test('only the comparison changes, and both vocabularies reproduce the same inpu
   for (const [j, variant] of lesson.variants.entries()) {
     for (const [i, step] of variant.steps.entries()) {
       const expected = [undefined, 3, 3, 3, j ? 2 : 3, undefined][i]
-      const scene = parse(route('L02', i, j === 0))!
+      const scene = parse(route('L02', i, variant.id))!
       assert.equal(scene.step, step)
       assert.equal(scene.variant, variant)
       assert.deepEqual(
@@ -62,7 +62,7 @@ test('upgrading L01 progress cannot award a step, attempt or self-score to L02',
   assert.equal(complete(upgraded, 'L01'), true)
   assert.equal(upgraded.dark, true)
   assert.deepEqual(upgraded.records.L02, initial.records.L02)
-  const seen = keys.reduce((p, _, i) => visit(p, route('L02', i, false)), upgraded)
+  const seen = keys.reduce((p, _, i) => visit(p, route('L02', i, 'b')), upgraded)
   assert.equal(complete(seen, 'L02'), false)
   const attempted = updateRecord(seen, 'L02', { attempts: 1, selfScore: 1 })
   assert.equal(complete(attempted, 'L02'), true)

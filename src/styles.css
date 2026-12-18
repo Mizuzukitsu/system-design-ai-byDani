@@ -1154,6 +1154,9 @@ dialog .tree {
   .drawing.short {
     aspect-ratio: 370/460;
   }
+  .drawing.reading {
+    aspect-ratio: 370/360;
+  }
   .drawing {
     margin-top: 9px;
   }
@@ -1232,4 +1235,60 @@ dialog .tree {
 }
 :root:has(.stage[data-reduced='true']) button {
   transition: none;
+}
+
+/* Keep keyboard focus distinct from the selected token’s double border. */
+.tokenTile[data-word] .tokenButton:focus-visible {
+  outline: 4px solid #134da5;
+  outline-offset: -5px;
+}
+@media (min-width: 360px) and (max-width: 560px) {
+  [data-scene='causal-attention'] .metric:nth-child(3) {
+    display: block;
+  }
+}
+
+.wordControls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 6px 14px;
+}
+.wordControls button {
+  min-height: 44px;
+  min-width: 154px;
+}
+.vectorToggle {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 425px) {
+  .wordControls {
+    gap: 8px;
+  }
+  .wordControls button {
+    min-width: 0;
+    padding-inline: 5px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .wordControls button:last-child {
+    min-width: 150px;
+  }
+  .vectorToggle {
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 359px) {
+  .wordControls {
+    padding-bottom: 6px;
+  }
+  .wordControls svg,
+  .vectorToggle svg,
+  .vectorToggle + .jumpGuide svg {
+    display: none;
+  }
+  .wordControls button:last-child {
+    min-width: 134px;
+  }
 }

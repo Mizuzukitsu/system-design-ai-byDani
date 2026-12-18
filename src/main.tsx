@@ -2,7 +2,7 @@ import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 're
 import { createRoot } from 'react-dom/client'
 import { Header, Tree, Explore, units, type Panel, type Unit } from './Course'
 import { Stage, useMedia } from './Stage'
-import { Guide, Timeline, Controls } from './Guide'
+import { Guide, Timeline, Controls, PositionPicker } from './Guide'
 import { Icon } from './Icons'
 import {
   complete,
@@ -89,6 +89,8 @@ function App() {
   const current = scene || parse(p.last)!
   const { id, data, index, primary, variant } = current
   const { keys, lesson, labels, guide } = data
+  const reading = id === 'L03' && ['mask', 'check'].includes(current.step.key)
+  const transcriptStart = reading ? index : 0
   const progress = p.records[id]
   const unitIndex = units.findIndex((u) => u.id === id)
   const unit = units[unitIndex]
@@ -98,20 +100,26 @@ function App() {
   function close() {
     show(null)
     setConfirm(false)
-    const target = prevFocus.current
-    requestAnimationFrame(() => target?.focus({ preventScroll: true }))
   }
+  // Restore focus with the dialog unmount, before another key can activate a different control.
+  useLayoutEffect(() => {
+    if (!panel) {
+      prevFocus.current?.focus({ preventScroll: true })
+      prevFocus.current = null
+    }
+  }, [panel])
   function display(next: Panel) {
     if (!panel) prevFocus.current = document.activeElement as HTMLElement
     show(next)
   }
-  function navigate(target: LessonId, i: number, first = true) {
+  function navigate(target: LessonId, i: number, selection?: string) {
     if (i < 0 || i >= lessons[target].keys.length) return
     if (panel) close()
-    location.hash = route(target, i, first)
+    location.hash = route(target, i, selection)
   }
-  function go(i: number, first = primary) {
-    navigate(id, i, first)
+  // Each reading exercise starts at its first word. Explicit deep links keep the selected word.
+  function go(i: number, selection = id === 'L03' && i !== index ? undefined : variant.id) {
+    navigate(id, i, selection)
   }
   function open(unit: Unit) {
     if (isLesson(unit.id)) {
@@ -133,8 +141,10 @@ function App() {
   useEffect(() => {
     document.title = lesson.title + ' · AI Systems'
     setP((old) => visit(old, hash))
-    if (window.innerWidth < 800) document.querySelector('main')?.scrollTo(0, 0)
   }, [hash])
+  useEffect(() => {
+    if (window.innerWidth < 800) document.querySelector('main')?.scrollTo(0, 0)
+  }, [id, index])
   useEffect(() => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(p))
@@ -293,26 +303,41 @@ function App() {
         return (
           <>
             <p>
-              {id === 'L01'
-                ? variant.label + ' · Selected scenario for step 4 onward'
-                : 'Teaching example · ' + (index === 4 ? variant.label : 'Tokenizer A')}
+              {id === 'L01' && variant.label + ' · Selected scenario for step 4 onward'}
+              {id === 'L02' &&
+                'Teaching example · ' + (index === 4 ? variant.label : 'Tokenizer A')}
+              {id === 'L03' && 'Teaching example · Each word is one token.'}
             </p>
-            {variant.steps.slice(0, index + 1).map((s, i) => (
+            {variant.steps.slice(transcriptStart, index + 1).map((s, i) => (
               <section key={s.key}>
                 <h3>
-                  {i + 1}. {s.heading}
+                  {transcriptStart + i + 1}. {s.heading}
                 </h3>
                 {s.transcript}
                 <p>{s.metrics.map((m) => m.name + ' ' + m.value).join(' · ')}</p>
               </section>
             ))}
+            {reading && (
+              <>
+                <h3>Select a word</h3>
+                <PositionPicker scene={current} go={go} />
+                {current.step.key === 'mask' && (
+                  <details>
+                    <summary>Show vector calculations</summary>
+                    {current.step.events.map((event) => (
+                      <p key={event.actor}>{event.payload}</p>
+                    ))}
+                  </details>
+                )}
+              </>
+            )}
             {id === 'L01' && index >= 3 && (
-              <button className="raised" onClick={() => go(3, !primary)}>
+              <button className="raised" onClick={() => go(3, primary ? 'off' : 'on')}>
                 Turn profile {primary ? 'off' : 'on'}
               </button>
             )}
             {id === 'L02' && index === 4 && (
-              <button className="raised" onClick={() => go(4, !primary)}>
+              <button className="raised" onClick={() => go(4, primary ? 'b' : 'a')}>
                 Switch to tokenizer {primary ? 'B' : 'A'}
               </button>
             )}

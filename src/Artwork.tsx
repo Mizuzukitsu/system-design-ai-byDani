@@ -82,7 +82,7 @@ const nodes = [
   [32, 11],
   [53, 0],
 ]
-export function Model() {
+export function Model({ locked = true }: { locked?: boolean }) {
   return (
     <g stroke={ink} strokeWidth="2.1" strokeLinejoin="round" strokeLinecap="round">
       <Shadow y={53} />
@@ -105,13 +105,15 @@ export function Model() {
           />
         ))}
       </g>
-      <g transform="translate(70 43)">
-        <circle r="20" cy="2" fill={ink} />
-        <circle r="20" fill="#fcf7ed" />
-        <path d="M-5 -2V-6A5 5 0 0 1 5 -6V-2" fill="none" />
-        <rect x="-9" y="-2" width="18" height="13" rx="3" fill="#c6a9ee" />
-        <path d="M0 3V6" strokeWidth="2.8" />
-      </g>
+      {locked && (
+        <g transform="translate(70 43)">
+          <circle r="20" cy="2" fill={ink} />
+          <circle r="20" fill="#fcf7ed" />
+          <path d="M-5 -2V-6A5 5 0 0 1 5 -6V-2" fill="none" />
+          <rect x="-9" y="-2" width="18" height="13" rx="3" fill="#c6a9ee" />
+          <path d="M0 3V6" strokeWidth="2.8" />
+        </g>
+      )}
     </g>
   )
 }
@@ -223,6 +225,58 @@ export function Tokenizer() {
         <path d="M7 7H25" stroke="#8971b0" strokeWidth="4" />
         <path d="M44 3V11M49 3V11M54 3V11M59 3V11" stroke="#4b355e" />
       </g>
+    </g>
+  )
+}
+
+const packetColors = ['#ffb04e', '#8fc877', '#c8a9eb']
+export function Packet({ path, color, order }: { path: string; color: number; order: number }) {
+  const begin = order * 0.9 + 's'
+  return (
+    <g opacity="0" aria-hidden="true">
+      <circle r="7" stroke="var(--ink)" strokeWidth="2" fill={packetColors[color]} />
+      <animateMotion begin={begin} dur=".85s" path={path} fill="freeze" />
+      <animate
+        attributeName="opacity"
+        values="0;1;1;0"
+        keyTimes="0;0.05;0.95;1"
+        begin={begin}
+        dur=".85s"
+      />
+    </g>
+  )
+}
+
+export function Label({
+  x,
+  y,
+  text,
+  fill = 'var(--neutral)',
+  size = 17,
+}: {
+  x: number
+  y: number
+  text: string
+  fill?: string
+  size?: number
+}) {
+  const width = Math.ceil(text.length * size * 0.61) + 32
+  return (
+    <g transform={`translate(${x} ${y})`} data-label="">
+      <rect x={-width / 2 + 1} y="-15" width={width} height="35" rx="17.5" fill={ink} />
+      <rect
+        x={-width / 2}
+        y="-17"
+        width={width}
+        height="35"
+        rx="17.5"
+        stroke={ink}
+        strokeWidth="2"
+        fill={fill}
+      />
+      <text y="6" textAnchor="middle" fill={ink} fontSize={size} fontWeight="750">
+        {text}
+      </text>
     </g>
   )
 }

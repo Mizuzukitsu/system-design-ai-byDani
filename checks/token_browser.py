@@ -12,7 +12,7 @@ from jsonschema import Draft202012Validator
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-output = root / 'evidence' / 'L02'
+output = Path(os.environ.get('EVIDENCE_DIR', root / 'evidence' / 'L02'))
 output.mkdir(exist_ok=True, parents=True)
 fixture = json.loads(subprocess.check_output([
     'node', '--experimental-strip-types', '--input-type=module', '-e',
