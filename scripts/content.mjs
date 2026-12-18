@@ -1,5 +1,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 
+import { lessons } from '../src/lessons.ts'
+
 // Generate one runtime catalogue from the authored curriculum, never a second hand-maintained tree.
 const curriculum = await readFile('CURRICULUM.md', 'utf8')
 const sections = []
@@ -7,7 +9,9 @@ for (const block of curriculum.split(/^### /m).slice(1)) {
   const heading = block.split('\n')[0]
   const [, id, title] = heading.match(/^(\d+)\. (.+)$/)
   const records = []
-  for (const match of block.matchAll(/\| \[([LCAREP]\d{2}) · (.*?)\]\((.*?)\) \| (.*?) \| (.*?) \|/g)) {
+  for (const match of block.matchAll(
+    /\| \[([LCAREP]\d{2}) · (.*?)\]\((.*?)\) \| (.*?) \| (.*?) \|/g,
+  )) {
     const [, unit, name, source, prereqs, outcome] = match
     const text = await readFile(source, 'utf8')
     const sourceIds =
@@ -25,7 +29,7 @@ for (const block of curriculum.split(/^### /m).slice(1)) {
       prerequisites: prereqs.match(/[LCARE]\d{2}/g) ?? [],
       sources: sourceIds,
       source,
-      route: `#/learn/${unit}/${unit === 'L01' ? 'predict' : 'brief'}`,
+      route: `#/learn/${unit}/${lessons[unit]?.keys[0] ?? 'brief'}`,
       assessment: unit.startsWith('P') ? 'case' : 'check',
     })
   }
@@ -41,6 +45,32 @@ for (const record of all) {
       throw Error(`Missing or forward prerequisite: ${record.id}/${prerequisite}`)
   seen.add(record.id)
 }
+for (const [id, { lesson, keys, labels, guide }] of Object.entries(lessons)) {
+  const unit = all.find((record) => record.id === id)
+  if (
+    lesson.id !== id ||
+    unit?.title !== lesson.title ||
+    String(unit.sources) !== String(lesson.sources) ||
+    String(unit.prerequisites) !== String(lesson.prerequisites)
+  )
+    throw Error('Lesson and catalogue disagree for ' + id)
+  if (
+    new Set(keys).size !== keys.length ||
+    keys.length !== labels.length ||
+    !guide.goalSteps.every((key) => keys.includes(key)) ||
+    !keys.includes(guide.revisit)
+  )
+    throw Error('Invalid step references for ' + id)
+  if (
+    lesson.check.answers.filter((answer) => answer.correct).length !== 1 ||
+    lesson.check.answers.some((answer) => !answer.feedback)
+  )
+    throw Error('Invalid assessment for ' + id)
+  for (const variant of lesson.variants) {
+    if (String(variant.steps.map((step) => step.key)) !== String(keys))
+      throw Error('Mismatched variant steps for ' + id)
+  }
+}
 const glossary = await readFile('GLOSSARY.md', 'utf8')
 const terms = []
 for (const [, term, definition, ids] of glossary.matchAll(
@@ -52,7 +82,10 @@ for (const [, term, definition, ids] of glossary.matchAll(
 }
 const sources = await readFile('SOURCES.md', 'utf8')
 const refs = Object.fromEntries(
-  [...sources.matchAll(/^### (\w+)\n\n\[.*?\]\((https:\/\/[^)]+)\)/gm)].map(([, id, url]) => [id, url]),
+  [...sources.matchAll(/^### (\w+)\n\n\[.*?\]\((https:\/\/[^)]+)\)/gm)].map(([, id, url]) => [
+    id,
+    url,
+  ]),
 )
 for (const unit of all) {
   if (unit.sources.some((id) => !refs[id])) throw Error('Invalid reference in ' + unit.id)

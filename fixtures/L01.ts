@@ -176,3 +176,20 @@ export const lesson = {
 }
 export type Step = (typeof lesson.variants)[number]['steps'][number]
 export const keys = lesson.variants[0].steps.map((s) => s.key)
+
+export const guide = {
+  query: 'profile',
+  goalSteps: ['first', 'second', 'profile'],
+  revisit: 'profile',
+  retry: 'Revisit the profile',
+  bridge: 'Next in L02, see how the text in each message becomes numbers the model can process.',
+  score: 'Explains the choice and where the name enters B.',
+  notes: {
+    title: 'What is a large language model?',
+    paragraphs: [
+      'A large language model (LLM) is a function that uses learned numbers to predict pieces of text. During training, the system compares predictions with examples and adjusts those numbers to reduce errors. During inference, the model uses its current numbers to score possible next pieces.',
+      'Imagine a training example that ends with “Good morning, Jo.” If the model gave “morning” a low score after “Good”, training can adjust weights to make that continuation more likely. A chat request in this lesson skips that update.',
+    ],
+    references: ['Google · Large language models', 'Hugging Face · Text generation'],
+  },
+}

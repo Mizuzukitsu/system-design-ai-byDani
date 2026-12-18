@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { TokenDiagram } from './TokenDiagram'
+import type { Scene } from './state'
 import { Model, Paint, Profile, Tray } from './Artwork'
 import { Icon } from './Icons'
-import { answerA, promptA, promptB, withName, withoutName, type Step } from '../fixtures/L01'
+import { answerA, promptA, promptB, withName, withoutName } from '../fixtures/L01'
 
 export function useMedia(query: string) {
   const [matches, set] = useState(() => matchMedia(query).matches)
@@ -79,21 +81,27 @@ function Packet({ path, color, order }: { path: string; color: number; order: nu
   )
 }
 
-type Props = { step: Step; index: number; reduced: boolean; onText: () => void }
-export function Stage({ step, index, reduced, onText }: Props) {
+type Props = { scene: Scene; go: (i: number) => void; reduced: boolean; onText: () => void }
+export function Stage({ scene: current, go, reduced, onText }: Props) {
+  const { step, index, id, variant } = current
+  const tokens = id === 'L02'
   const small = useMedia('(max-width: 560px)')
   const svg = useRef<SVGSVGElement>(null)
   const [paused, setPaused] = useState(false)
   const [replay, setReplay] = useState(0)
   useLayoutEffect(() => setReplay(0), [step])
-  const scene = step.key + step.metrics[2].value + String(small) + String(reduced)
+  const scene = [id, step.key, variant.id].join(':')
+  const compact = tokens || index < 3
+  const portrait = compact ? '0 0 370 460' : '0 0 370 540'
   const run = () => {
+    svg.current?.setCurrentTime(0)
     setPaused(false)
     setReplay((n) => n + 1)
   }
   useLayoutEffect(() => {
     setPaused(false)
-  }, [scene])
+    svg.current?.setCurrentTime(0)
+  }, [scene, reduced, small])
   useLayoutEffect(() => {
     const sync = () => {
       if (paused || document.hidden) svg.current?.pauseAnimations()
@@ -104,38 +112,6 @@ export function Stage({ step, index, reduced, onText }: Props) {
     return () => document.removeEventListener('visibilitychange', sync)
   }, [scene, paused, replay])
 
-  const [requests, updates, names] = step.metrics.map((m) => m.value)
-  const profile = names === 1
-  const cx = small ? 185 : 380
-  const y = small ? 316 : 313
-  const x = small ? 88 : 138
-  const routes = small
-    ? {
-        a: ['143 283', '164 254', '164 211'],
-        b: ['213 283', '184 254', '184 211'],
-        profile: ['185 432', '185 354', '204 344'],
-      }
-    : {
-        a: ['212 270', '302 204'],
-        b: ['548 270', '458 204'],
-        profile: ['424 362', '519 341'],
-      }
-  const moving = index >= 1 && index <= 3
-  const sequence = profile
-    ? '1 Copy name · 2 Ask · 3 Reply'
-    : index === 1
-      ? '1 Send · 2 Reply'
-      : '1 Ask · 2 Reply'
-  const paths = moving
-    ? step.events.map((e) => {
-        const incoming = e.actor !== 'model'
-        const route = routes[(incoming ? e.actor : e.target) as keyof typeof routes]
-        return {
-          path: 'M' + (incoming ? route : [...route].reverse()).join('L'),
-          color: incoming ? (e.actor === 'profile' ? 2 : 0) : 1,
-        }
-      })
-    : []
   return (
     <figure
       className="stage"
@@ -153,15 +129,22 @@ export function Stage({ step, index, reduced, onText }: Props) {
     >
       <div className="tools">
         <div className="metrics">
-          {step.metrics.slice(0, index < 2 ? 2 : 3).map((m, i) => (
+          {step.metrics.slice(0, tokens || index >= 2 ? 3 : 2).map((m, i) => (
             <div className="metric" key={m.name}>
               <span>
-                <Icon name={(['chat', 'lock', 'user'] as const)[i]} size={13} />
+                <Icon
+                  name={
+                    tokens
+                      ? (['keyboard', 'doc', 'grid'] as const)[i]
+                      : (['chat', 'lock', 'user'] as const)[i]
+                  }
+                  size={13}
+                />
                 {m.name}
               </span>
               <strong>
                 {m.value}
-                {!i && <small> / 2</small>}
+                {!tokens && !i && <small> / 2</small>}
               </strong>
             </div>
           ))}
@@ -184,117 +167,61 @@ export function Stage({ step, index, reduced, onText }: Props) {
           )}
         </div>
       </div>
-      <div className={index < 3 ? 'drawing short' : 'drawing'}>
+      <div className={compact ? 'drawing short' : 'drawing'}>
         <svg
-          key={scene + ':' + replay}
+          key={scene}
           ref={svg}
-          role="img"
-          aria-labelledby="picture-title description"
-          viewBox={small ? (index < 3 ? '0 0 370 460' : '0 0 370 540') : '0 0 760 490'}
+          role={tokens ? 'group' : 'img'}
+          aria-labelledby="picture-title"
+          aria-describedby="description"
+          viewBox={small ? portrait : '0 0 760 490'}
         >
-          <title id="picture-title">Two requests to one language model</title>
-          <desc id="description">
-            {step.transcript} Weight updates so far: {updates}.
-          </desc>
-          {(['a', 'b', 'profile'] as const).map((id, i) => {
-            if (i === 2 && !profile) return null
-            const active = i === 2 || (requests > i && (index > 1 ? i === 1 : true))
-            const line = routes[id]
-            return (
-              <path
-                key={id}
-                fill="none"
-                d={'M' + line.join('L')}
-                stroke="var(--ink)"
-                opacity={active ? 1 : 0.52}
-                strokeWidth={active ? 2.3 : 2}
-                strokeDasharray={active ? undefined : '6 6'}
-                markerEnd="url(#direction)"
-                markerStart={active && i < 2 ? 'url(#direction)' : undefined}
-              />
-            )
-          })}
-          <Paint />
-          <g
-            id="model"
-            transform={
-              'translate(' + cx + ' ' + (small ? 98 : 115) + ') scale(' + (small ? 0.83 : 1.04) + ')'
-            }
-          >
-            <Model />
-          </g>
-          <Capsule x={cx} y={25} label="Language model" tone="violet" />
-          <Capsule x={cx} y={small ? 185 : 239} label="Fixed weights" small={small} />
-          {(['a', 'b'] as const).map((id, i) => {
-            const center = i ? 2 * cx - x : x
-            const filled = requests > i
-            const tone = i ? 'apricot' : 'sky'
-            return (
-              <g key={id} id={id}>
-                <g
-                  transform={'translate(' + center + ' ' + y + ') scale(' + (small ? 0.73 : 0.97) + ')'}
-                >
-                  <Tray blue={!i} filled={filled} />
-                </g>
-                <Capsule
-                  x={small ? (i ? 282 : 76) : center}
-                  y={small ? 233 : 204}
-                  label={i ? promptB : promptA}
-                  bubble
-                  small={small}
-                />
-                <Capsule
-                  x={center}
-                  y={small ? 399 : 428}
-                  label={i ? 'Request B' : 'Request A'}
-                  tone={tone}
-                  small={small}
-                />
-                {filled && (
-                  <Capsule
-                    x={center}
-                    y={small ? 436 : 468}
-                    label={i ? (profile ? withName : withoutName) : answerA}
-                    tone="mint"
-                    small
-                  />
-                )}
-              </g>
-            )
-          })}
-          {index >= 3 && (
-            <g id="profile">
-              <g
-                opacity={profile ? 1 : 0.52}
-                transform={
-                  'translate(' + cx + ' ' + (small ? 470 : 367) + ') scale(' + (small ? 0.79 : 1) + ')'
-                }
-              >
-                <Profile />
-              </g>
-              <Capsule
-                x={cx}
-                y={small ? 519 : 428}
-                label={profile ? 'Profile · Jo' : 'Profile off'}
-                tone={profile ? 'mint' : 'neutral'}
-                small={small}
-              />
-            </g>
-          )}
-          {moving && !small && <Capsule x={cx} y={292} label={sequence} small />}
-          {!reduced && paths.map((packet, i) => <Packet key={i} {...packet} order={i} />)}
-          {!reduced && !moving && (
-            <animate href={index === 0 ? '#a' : '#b'} attributeName="opacity" values=".4;1" dur=".25s" />
+          {tokens ? (
+            <TokenDiagram
+              scene={current}
+              small={small}
+              reduced={reduced}
+              join={() => {
+                svg.current?.closest('figure')?.focus({ preventScroll: true })
+                go(index + 1)
+              }}
+            />
+          ) : (
+            <Weights scene={current} small={small} reduced={reduced} />
           )}
         </svg>
       </div>
-      {small && moving && <strong className="sequence">{sequence}</strong>}
+      {!tokens && small && index >= 1 && index <= 3 && (
+        <strong className="sequence">{sequence(current)}</strong>
+      )}
       <figcaption>
-        <div className="legend">
-          <span>Request</span>
-          <span>Reply</span>
-          <span>Profile</span>
-        </div>
+        {tokens ? (
+          <span className="spaceKey">
+            <svg aria-hidden="true" width="17" height="14" viewBox="0 0 17 14">
+              <path d="M2 5V11H15V5" stroke="currentColor" fill="none" strokeWidth="2" />
+            </svg>{' '}
+            Space
+          </span>
+        ) : (
+          <div className="legend">
+            <span>Request</span>
+            <span>Reply</span>
+            <span>Profile</span>
+          </div>
+        )}
+        {tokens && (
+          <button
+            className="jumpGuide"
+            onClick={() => {
+              const guide = document.getElementById('guide')
+              guide?.focus({ preventScroll: true })
+              guide?.scrollIntoView({ block: 'start' })
+            }}
+          >
+            {step.key === 'check' ? 'Answer' : step.key === 'predict' ? 'Predict' : 'Guide'}
+            <Icon name="arrow" turn={90} />
+          </button>
+        )}
         <button onClick={onText}>
           <Icon name="list" />
           Transcript
@@ -310,5 +237,147 @@ export function Stage({ step, index, reduced, onText }: Props) {
         {step.heading}. {step.transcript}
       </span>
     </figure>
+  )
+}
+
+function sequence({ step, index }: Scene) {
+  return step.metrics[2].value
+    ? '1 Copy name · 2 Ask · 3 Reply'
+    : index === 1
+      ? '1 Send · 2 Reply'
+      : '1 Ask · 2 Reply'
+}
+
+function Weights({ scene, small, reduced }: { scene: Scene; small: boolean; reduced: boolean }) {
+  const { step, index } = scene
+  const [requests, updates, names] = step.metrics.map((m) => m.value)
+  const profile = names === 1
+  const cx = small ? 185 : 380
+  const y = small ? 316 : 313
+  const x = small ? 88 : 138
+  const routes = small
+    ? {
+        a: ['143 283', '164 254', '164 211'],
+        b: ['213 283', '184 254', '184 211'],
+        profile: ['185 432', '185 354', '204 344'],
+      }
+    : {
+        a: ['212 270', '302 204'],
+        b: ['548 270', '458 204'],
+        profile: ['424 362', '519 341'],
+      }
+  const moving = index >= 1 && index <= 3
+  const paths = moving
+    ? step.events.map((e) => {
+        const incoming = e.actor !== 'model'
+        const route = routes[(incoming ? e.actor : e.target) as keyof typeof routes]
+        return {
+          path: 'M' + (incoming ? route : [...route].reverse()).join('L'),
+          color: incoming ? (e.actor === 'profile' ? 2 : 0) : 1,
+        }
+      })
+    : []
+  return (
+    <>
+      <title id="picture-title">Two requests to one language model</title>
+      <desc id="description">
+        {step.transcript} Weight updates so far: {updates}.
+      </desc>
+      {(['a', 'b', 'profile'] as const).map((id, i) => {
+        if (i === 2 && !profile) return null
+        const active = i === 2 || (requests > i && (index > 1 ? i === 1 : true))
+        const line = routes[id]
+        return (
+          <path
+            key={id}
+            fill="none"
+            d={'M' + line.join('L')}
+            stroke="var(--ink)"
+            opacity={active ? 1 : 0.52}
+            strokeWidth={active ? 2.3 : 2}
+            strokeDasharray={active ? undefined : '6 6'}
+            markerEnd="url(#direction)"
+            markerStart={active && i < 2 ? 'url(#direction)' : undefined}
+          />
+        )
+      })}
+      <Paint />
+      <g
+        id="model"
+        transform={
+          'translate(' + cx + ' ' + (small ? 98 : 115) + ') scale(' + (small ? 0.83 : 1.04) + ')'
+        }
+      >
+        <Model />
+      </g>
+      <Capsule x={cx} y={25} label="Language model" tone="violet" />
+      <Capsule x={cx} y={small ? 185 : 239} label="Fixed weights" small={small} />
+      {(['a', 'b'] as const).map((id, i) => {
+        const center = i ? 2 * cx - x : x
+        const filled = requests > i
+        const tone = i ? 'apricot' : 'sky'
+        return (
+          <g key={id} id={id}>
+            <g
+              transform={'translate(' + center + ' ' + y + ') scale(' + (small ? 0.73 : 0.97) + ')'}
+            >
+              <Tray blue={!i} filled={filled} />
+            </g>
+            <Capsule
+              x={small ? (i ? 282 : 76) : center}
+              y={small ? 233 : 204}
+              label={i ? promptB : promptA}
+              bubble
+              small={small}
+            />
+            <Capsule
+              x={center}
+              y={small ? 399 : 428}
+              label={i ? 'Request B' : 'Request A'}
+              tone={tone}
+              small={small}
+            />
+            {filled && (
+              <Capsule
+                x={center}
+                y={small ? 436 : 468}
+                label={i ? (profile ? withName : withoutName) : answerA}
+                tone="mint"
+                small
+              />
+            )}
+          </g>
+        )
+      })}
+      {index >= 3 && (
+        <g id="profile">
+          <g
+            opacity={profile ? 1 : 0.52}
+            transform={
+              'translate(' + cx + ' ' + (small ? 470 : 367) + ') scale(' + (small ? 0.79 : 1) + ')'
+            }
+          >
+            <Profile />
+          </g>
+          <Capsule
+            x={cx}
+            y={small ? 519 : 428}
+            label={profile ? 'Profile · Jo' : 'Profile off'}
+            tone={profile ? 'mint' : 'neutral'}
+            small={small}
+          />
+        </g>
+      )}
+      {moving && !small && <Capsule x={cx} y={292} label={sequence(scene)} small />}
+      {!reduced && paths.map((packet, i) => <Packet key={i} {...packet} order={i} />)}
+      {!reduced && !moving && (
+        <animate
+          href={index === 0 ? '#a' : '#b'}
+          attributeName="opacity"
+          values=".4;1"
+          dur=".25s"
+        />
+      )}
+    </>
   )
 }

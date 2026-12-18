@@ -4,12 +4,31 @@ import { Header, Tree, Explore, units, type Panel, type Unit } from './Course'
 import { Stage, useMedia } from './Stage'
 import { Guide, Timeline, Controls } from './Guide'
 import { Icon } from './Icons'
-import { complete, initial, parse, restore, route, storageKey, visit, type Progress } from './state'
-import { keys, labels, lesson } from '../fixtures/L01'
+import {
+  complete,
+  initial,
+  parse,
+  restore,
+  route,
+  storageKey,
+  previousKey,
+  updateRecord,
+  visit,
+  type Progress,
+} from './state'
+import { lessons, isLesson, type LessonId } from './lessons'
 import content from './generated/content.json'
 import './styles.css'
 
-function Modal({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
+function Modal({
+  title,
+  close,
+  children,
+}: {
+  title: string
+  close: () => void
+  children: ReactNode
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const dialog = ref.current!
@@ -47,7 +66,7 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
 
 function read() {
   try {
-    return restore(localStorage.getItem(storageKey))
+    return restore(localStorage.getItem(storageKey) ?? localStorage.getItem(previousKey))
   } catch {
     return initial
   }
@@ -55,13 +74,26 @@ function read() {
 function App() {
   const [p, setP] = useState(read)
   const [session, setSession] = useState(false)
-  const [hash, setHash] = useState(() => location.hash || p.last)
+  const [hash, setHash] = useState(() => {
+    const start = document.documentElement.dataset.start
+    return (
+      location.hash ||
+      (start && isLesson(start) ? p.records[start].last || route(start, 0) : p.last)
+    )
+  })
   const [panel, show] = useState<Panel | null>(null)
   const [confirm, setConfirm] = useState(false)
   const prevFocus = useRef<HTMLElement | null>(null)
   const reduced = useMedia('(prefers-reduced-motion: reduce)') || p.reduced
   const scene = parse(hash)
-  const { index, enabled, step, variant } = scene || parse(p.last)!
+  const current = scene || parse(p.last)!
+  const { id, data, index, primary, variant } = current
+  const { keys, lesson, labels, guide } = data
+  const progress = p.records[id]
+  const unitIndex = units.findIndex((u) => u.id === id)
+  const unit = units[unitIndex]
+  const next = units[unitIndex + 1]
+  const section = content.sections.find((s) => s.id === unit.section)!
   const update = (patch: Partial<Progress>) => setP((old) => ({ ...old, ...patch }))
   function close() {
     show(null)
@@ -73,15 +105,18 @@ function App() {
     if (!panel) prevFocus.current = document.activeElement as HTMLElement
     show(next)
   }
-  function go(i: number, on = enabled) {
-    if (i < 0 || i >= keys.length) return
+  function navigate(target: LessonId, i: number, first = true) {
+    if (i < 0 || i >= lessons[target].keys.length) return
     if (panel) close()
-    location.hash = route(i, on)
+    location.hash = route(target, i, first)
+  }
+  function go(i: number, first = primary) {
+    navigate(id, i, first)
   }
   function open(unit: Unit) {
-    if (unit.id === 'L01') {
+    if (isLesson(unit.id)) {
       if (panel) close()
-      location.hash = p.last
+      location.hash = p.records[unit.id].last || unit.route
     } else display(unit)
   }
 
@@ -96,6 +131,7 @@ function App() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   useEffect(() => {
+    document.title = lesson.title + ' · AI Systems'
     setP((old) => visit(old, hash))
     if (window.innerWidth < 800) document.querySelector('main')?.scrollTo(0, 0)
   }, [hash])
@@ -131,9 +167,9 @@ function App() {
     window.addEventListener('keydown', keyboard)
     return () => window.removeEventListener('keydown', keyboard)
   })
-  const nav = { index, go, show: display }
-  const tree = <Tree show={display} open={open} p={p} />
-  const missed = keys.findIndex((k) => !p.viewed.includes(k))
+  const nav = { scene: current, go, show: display }
+  const tree = <Tree show={display} open={open} p={p} active={id} />
+  const missed = keys.findIndex((k) => !progress.viewed.includes(k))
   function panelBody(panel: Panel) {
     switch (panel) {
       case 'Course':
@@ -153,7 +189,11 @@ function App() {
         return (
           <>
             <label>
-              <input type="checkbox" checked={p.large} onChange={() => update({ large: !p.large })} />{' '}
+              <input
+                type="checkbox"
+                checked={p.large}
+                onChange={() => update({ large: !p.large })}
+              />{' '}
               Larger reading text
             </label>
             <label>
@@ -165,8 +205,8 @@ function App() {
               Reduce motion
             </label>
             <p>
-              System reduced motion also applies. Arrow keys move between steps. Focus the diagram for R
-              to replay or Space to pause.
+              System reduced motion also applies. Arrow keys move between steps. Focus the diagram
+              for R to replay or Space to pause.
             </p>
             <button className="raised" onClick={() => display('Progress')}>
               View progress
@@ -177,55 +217,66 @@ function App() {
       case 'Review':
         return (
           <>
-            <h3>L01 · {complete(p) ? 'Complete' : 'In progress'}</h3>
+            <h3>
+              {id} · {complete(p, id) ? 'Complete' : 'In progress'}
+            </h3>
             <p>
-              {p.viewed.length} of {keys.length} steps viewed · {p.attempts} check attempts
+              {progress.viewed.length} of {keys.length} steps viewed · {progress.attempts} check
+              attempts
             </p>
             <p>
-              {p.correct
+              {progress.correct
                 ? 'Understanding demonstrated by a correct answer.'
                 : 'Demonstrate understanding with a correct answer.'}{' '}
-              View every step and attempt the check to complete L01.
+              View every step and attempt the check to complete {id}.
             </p>
-            {p.selfScore !== null && <p>Interview self-score · {p.selfScore} / 3</p>}
+            {progress.selfScore !== null && <p>Interview self-score · {progress.selfScore} / 3</p>}
             {missed >= 0 && (
               <button className="item" onClick={() => go(missed)}>
                 Continue · {labels[missed]} <Icon name="arrow" />
               </button>
             )}
-            {!p.correct && (
-              <button className="item" onClick={() => go(5)}>
+            {!progress.correct && (
+              <button className="item" onClick={() => go(keys.indexOf('check'))}>
                 Try the check <Icon name="arrow" />
               </button>
             )}
-            {p.attempts > 0 && !p.correct && (
-              <button className="item" onClick={() => go(3)}>
-                Review what changed in B <Icon name="arrow" />
+            {progress.attempts > 0 && !progress.correct && (
+              <button className="item" onClick={() => go(keys.indexOf(guide.revisit))}>
+                {guide.retry} <Icon name="arrow" />
               </button>
             )}
             <button className="item" onClick={() => display('Interview')}>
               Interview follow-up <Icon name="arrow" />
             </button>
-            <p>Next in L02, see how the text in each message becomes numbers the model can process.</p>
-            <button className="link" onClick={() => open(units[1])}>
-              L02 · {units[1].title} (preview)
+            <p>{guide.bridge}</p>
+            <button className="link" onClick={() => open(next)}>
+              {next.id} · {next.title}
+              {!isLesson(next.id) && ' (preview)'}
             </button>
             {confirm ? (
               <div>
-                <p>Clear viewed steps, attempts and position on this device?</p>
+                <p>
+                  Clear all lessons’ viewed steps, attempts, scores and position on this device?
+                </p>
                 <button className="raised" onClick={() => setConfirm(false)}>
                   Cancel
                 </button>{' '}
                 <button
                   className="primary"
                   onClick={() => {
+                    try {
+                      localStorage.removeItem(previousKey)
+                    } catch {
+                      setSession(true)
+                    }
                     setP({
                       ...visit(initial, initial.last),
                       dark: p.dark,
                       reduced: p.reduced,
                       large: p.large,
                     })
-                    go(0, true)
+                    navigate('L01', 0)
                   }}
                 >
                   Clear progress
@@ -241,7 +292,11 @@ function App() {
       case 'Transcript':
         return (
           <>
-            <p>{variant.label} · Selected scenario for step 4 onward</p>
+            <p>
+              {id === 'L01'
+                ? variant.label + ' · Selected scenario for step 4 onward'
+                : 'Teaching example · ' + (index === 4 ? variant.label : 'Tokenizer A')}
+            </p>
             {variant.steps.slice(0, index + 1).map((s, i) => (
               <section key={s.key}>
                 <h3>
@@ -251,9 +306,14 @@ function App() {
                 <p>{s.metrics.map((m) => m.name + ' ' + m.value).join(' · ')}</p>
               </section>
             ))}
-            {index >= 3 && (
-              <button className="raised" onClick={() => go(3, !enabled)}>
-                Turn profile {enabled ? 'off' : 'on'}
+            {id === 'L01' && index >= 3 && (
+              <button className="raised" onClick={() => go(3, !primary)}>
+                Turn profile {primary ? 'off' : 'on'}
+              </button>
+            )}
+            {id === 'L02' && index === 4 && (
+              <button className="raised" onClick={() => go(4, !primary)}>
+                Switch to tokenizer {primary ? 'B' : 'A'}
               </button>
             )}
           </>
@@ -261,18 +321,19 @@ function App() {
       case 'Lesson notes':
         return (
           <>
-            <h3>What is a large language model?</h3>
-            <p>
-              A large language model (LLM) is a function that uses learned numbers to predict pieces of
-              text. During training, the system compares predictions with examples and adjusts those
-              numbers to reduce errors. During inference, the model uses its current numbers to score
-              possible next pieces.
-            </p>
-            <p>
-              Imagine a training example that ends with “Good morning, Jo.” If the model gave “morning” a
-              low score after “Good”, training can adjust weights to make that continuation more likely.
-              A chat request in this lesson skips that update.
-            </p>
+            <h3>{guide.notes.title}</h3>
+            {guide.notes.paragraphs.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+            {unit.prerequisites.map((key) => (
+              <button
+                className="link"
+                key={key}
+                onClick={() => open(units.find((u) => u.id === key)!)}
+              >
+                Review prerequisite · {key}
+              </button>
+            ))}
             <h3>What this example assumes</h3>
             {lesson.assumptions.map((a) => (
               <p key={a}>{a}</p>
@@ -286,7 +347,7 @@ function App() {
                 rel="noreferrer"
                 href={content.refs[id as keyof typeof content.refs]}
               >
-                {i ? 'Hugging Face · Text generation' : 'Google · Large language models'} ↗
+                {guide.notes.references[i]} ↗
               </a>
             ))}
           </>
@@ -304,15 +365,15 @@ function App() {
             {[
               'Missing or incorrect mechanism.',
               'Names a solution only.',
-              'Explains the choice and where the name enters B.',
+              guide.score,
               'Also gives a trade-off, a failure test and an alternative.',
             ].map((level, i) => (
               <label key={level}>
                 <input
                   type="radio"
                   name="score"
-                  checked={p.selfScore === i}
-                  onChange={() => update({ selfScore: i })}
+                  checked={progress.selfScore === i}
+                  onChange={() => setP((old) => updateRecord(old, id, { selfScore: i }))}
                 />{' '}
                 {i} · {level}
               </label>
@@ -321,7 +382,15 @@ function App() {
           </>
         )
       default:
-        return <Explore quickCheck={() => go(5)} panel={panel} open={open} show={display} />
+        return (
+          <Explore
+            active={id}
+            quickCheck={(target) => navigate(target, lessons[target].keys.indexOf('check'))}
+            panel={panel}
+            open={open}
+            show={display}
+          />
+        )
     }
   }
   return (
@@ -344,7 +413,7 @@ function App() {
       )}
       {!scene && (
         <div className="notice">
-          Unknown lesson link. <a href={p.last}>Return to L01</a>
+          Unknown lesson link. <a href={p.last}>Return to {id}</a>
         </div>
       )}
       <main>
@@ -352,7 +421,8 @@ function App() {
         <article id="lesson" tabIndex={-1} className="sheet card">
           <div className="intro">
             <div className="crumb">
-              01. LLM <span>/</span> Lesson 1 of 7
+              {section.id}. {section.title} <span>/</span> Lesson {unit.order} of{' '}
+              {section.records.length}
             </div>
             <div className="row">
               <h1>{lesson.title}</h1>
@@ -369,15 +439,20 @@ function App() {
             </div>
             <div>{lesson.objective}</div>
           </div>
-          <Stage step={step} index={index} reduced={reduced} onText={() => display('Transcript')} />
-          <Timeline {...nav} viewed={p.viewed} />
+          <Stage scene={current} go={go} reduced={reduced} onText={() => display('Transcript')} />
+          <Timeline {...nav} viewed={progress.viewed} />
         </article>
         <Guide
           {...nav}
-          step={step}
-          p={p}
+          key={id}
+          viewed={progress.viewed}
           attempt={(correct) =>
-            setP((old) => ({ ...old, attempts: old.attempts + 1, correct: old.correct || correct }))
+            setP((old) =>
+              updateRecord(old, id, {
+                attempts: old.records[id].attempts + 1,
+                correct: old.records[id].correct || correct,
+              }),
+            )
           }
         />
       </main>
