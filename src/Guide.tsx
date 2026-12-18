@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { lesson as profileLesson } from '../fixtures/L01'
 import { examples } from '../fixtures/L02'
 import { insight, positions } from '../fixtures/L03'
+import { calculations, distribution, insight as decodingInsight } from '../fixtures/L04'
 import { Icon } from './Icons'
 import type { Show } from './Course'
 import type { Scene } from './state'
@@ -109,7 +110,12 @@ function Check({
           </p>
           <button
             className="link"
-            onClick={() => go(keys.indexOf(guide.revisit), scene.id === 'L03' ? '2' : undefined)}
+            onClick={() =>
+              go(
+                keys.indexOf(guide.revisit),
+                scene.id === 'L03' ? '2' : scene.id === 'L04' ? 'sample' : undefined,
+              )
+            }
           >
             {guide.retry}
           </button>
@@ -271,11 +277,15 @@ export function PositionPicker({ scene, go }: Pick<Nav, 'scene' | 'go'>) {
     </div>
   )
 }
-function AttentionDetails({ scene }: Nav) {
-  const [title, body] = insight(scene.step.key, scene.variant.id)
+function ConceptDetails({ scene: { step, variant } }: Nav) {
+  const decoding = 'settings' in variant
+  const [title, body] = decoding
+    ? decodingInsight(step.key, distribution(variant.settings.temperature))
+    : insight(step.key, variant.id)
+  const math = decoding && calculations[step.key]
   return (
     <>
-      <p>{scene.step.explanation}</p>
+      <p>{step.explanation}</p>
       <div className="idea">
         <Icon name="bulb" size={20} />
         <div>
@@ -283,6 +293,17 @@ function AttentionDetails({ scene }: Nav) {
           {body}
         </div>
       </div>
+      {math && (
+        <details key={step.key} className="calculation">
+          <summary>
+            <Icon name="right" size={14} />
+            Show the math
+          </summary>
+          {math.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </details>
+      )}
     </>
   )
 }
@@ -308,8 +329,8 @@ export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolea
             <p>{step.explanation}</p>
             <Predict scene={scene} />
           </>
-        ) : scene.id === 'L03' ? (
-          <AttentionDetails {...props} />
+        ) : scene.id === 'L03' || scene.id === 'L04' ? (
+          <ConceptDetails {...props} />
         ) : scene.id === 'L02' ? (
           <TokenDetails {...props} />
         ) : (

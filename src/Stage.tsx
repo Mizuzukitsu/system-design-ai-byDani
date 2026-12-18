@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AttentionDiagram } from './AttentionDiagram'
+import { DistributionControls, DistributionDiagram } from './DistributionDiagram'
 import { TokenDiagram } from './TokenDiagram'
 import type { Scene } from './state'
 import { Model, Paint, Packet, Profile, Tray } from './Artwork'
@@ -74,6 +75,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
   const { step, index, id, variant } = current
   const tokens = id === 'L02'
   const attention = id === 'L03'
+  const decoding = 'settings' in variant
   const mask = attention && step.key === 'mask'
   const reading = mask || (attention && step.key === 'check')
   const word = Number(variant.id)
@@ -88,6 +90,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
     L01: ['chat', 'lock', 'user'],
     L02: ['keyboard', 'doc', 'grid'],
     L03: ['grid', 'target', 'lock'],
+    L04: ['settings', 'target', 'grid'],
   } as const
   const small = useMedia('(max-width: 560px)')
   const svg = useRef<SVGSVGElement>(null)
@@ -95,9 +98,10 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
   const [replay, setReplay] = useState(0)
   useLayoutEffect(() => setReplay(0), [step])
   const scene = [id, step.key, variant.id].join(':')
-  const compact = tokens || (attention ? step.key !== 'attend' && !(mask && vectors) : index < 3)
+  const compact =
+    decoding || tokens || (attention ? step.key !== 'attend' && !(mask && vectors) : index < 3)
   const wordView = reading && !(mask && vectors)
-  const portrait = wordView ? '0 0 370 360' : compact ? '0 0 370 460' : '0 0 370 540'
+  const portraitHeight = decoding ? 426 : wordView ? 360 : compact ? 460 : 540
   const run = () => setReplay((n) => n + 1)
   // Rewind after the reveal delays have been applied to the new SVG elements.
   useLayoutEffect(() => {
@@ -140,6 +144,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
               </span>
               <strong>
                 {m.value}
+                {m.unit === 'percent' && '%'}
                 {id === 'L01' && !i && <small> / 2</small>}
               </strong>
             </div>
@@ -167,12 +172,20 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
         <svg
           key={attention ? step.key : scene}
           ref={svg}
-          role={id === 'L01' ? 'img' : 'group'}
+          role={id === 'L01' || decoding ? 'img' : 'group'}
           aria-labelledby="picture-title"
           aria-describedby="description"
-          viewBox={small ? portrait : '0 0 760 490'}
+          viewBox={small ? '0 0 370 ' + portraitHeight : '0 0 760 490'}
         >
-          {attention ? (
+          {decoding ? (
+            <DistributionDiagram
+              step={step}
+              settings={variant.settings}
+              small={small}
+              reduced={reduced}
+              replay={replay > 0}
+            />
+          ) : attention ? (
             <AttentionDiagram
               vectors={mask && vectors}
               replay={replay > 0}
@@ -201,6 +214,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
           )}
         </svg>
       </div>
+      {decoding && <DistributionControls scene={current} go={go} />}
       {reading && (
         <div className="wordControls" role="group" aria-label="Read word by word">
           <button
@@ -224,7 +238,9 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
         <strong className="sequence">{sequence(current)}</strong>
       )}
       <figcaption>
-        {mask ? (
+        {decoding ? (
+          <span className="spaceKey">Toy model</span>
+        ) : mask ? (
           <button
             className="vectorToggle"
             aria-pressed={vectors}

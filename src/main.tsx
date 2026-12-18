@@ -2,6 +2,8 @@ import { useLayoutEffect, useEffect, useRef, useState, type ReactNode } from 're
 import { createRoot } from 'react-dom/client'
 import { Header, Tree, Explore, units, type Panel, type Unit } from './Course'
 import { Stage, useMedia } from './Stage'
+import { DistributionControls } from './DistributionDiagram'
+import { introductions } from '../fixtures/L04'
 import { Guide, Timeline, Controls, PositionPicker } from './Guide'
 import { Icon } from './Icons'
 import {
@@ -90,7 +92,7 @@ function App() {
   const { id, data, index, primary, variant } = current
   const { keys, lesson, labels, guide } = data
   const reading = id === 'L03' && ['mask', 'check'].includes(current.step.key)
-  const transcriptStart = reading ? index : 0
+  const transcriptStart = reading || (id === 'L04' && current.step.key === 'check') ? index : 0
   const progress = p.records[id]
   const unitIndex = units.findIndex((u) => u.id === id)
   const unit = units[unitIndex]
@@ -307,6 +309,7 @@ function App() {
               {id === 'L02' &&
                 'Teaching example · ' + (index === 4 ? variant.label : 'Tokenizer A')}
               {id === 'L03' && 'Teaching example · Each word is one token.'}
+              {id === 'L04' && 'Toy model · Each place name is one token.'}
             </p>
             {variant.steps.slice(transcriptStart, index + 1).map((s, i) => (
               <section key={s.key}>
@@ -314,9 +317,14 @@ function App() {
                   {transcriptStart + i + 1}. {s.heading}
                 </h3>
                 {s.transcript}
-                <p>{s.metrics.map((m) => m.name + ' ' + m.value).join(' · ')}</p>
+                <p>
+                  {s.metrics
+                    .map((m) => m.name + ' ' + m.value + (m.unit === 'percent' ? '%' : ''))
+                    .join(' · ')}
+                </p>
               </section>
             ))}
+            {id === 'L04' && <DistributionControls scene={current} go={go} />}
             {reading && (
               <>
                 <h3>Select a word</h3>
@@ -462,7 +470,11 @@ function App() {
                 </b>
               </div>
             </div>
-            <div>{lesson.objective}</div>
+            <div>
+              {id === 'L04'
+                ? (introductions[current.step.key] ?? lesson.objective)
+                : lesson.objective}
+            </div>
           </div>
           <Stage scene={current} go={go} reduced={reduced} onText={() => display('Transcript')} />
           <Timeline {...nav} viewed={progress.viewed} />
