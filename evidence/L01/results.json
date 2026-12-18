@@ -1,0 +1,66 @@
+{
+  "build": "index-BcTGcl0a.js",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "fixture": "L01 frozen-weights v1",
+  "font": "JetBrains Mono",
+  "viewports": [
+    [
+      1363,
+      936
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      680
+    ]
+  ],
+  "browser": "Chromium 159.0.8154.6",
+  "geometry": {
+    ".sheet": {
+      "x": 243.484375,
+      "y": 54,
+      "width": 813.46875,
+      "height": 871
+    },
+    ".stage": {
+      "x": 257.484375,
+      "y": 154.375,
+      "width": 785.46875,
+      "height": 656.625
+    },
+    ".timeline": {
+      "x": 257.484375,
+      "y": 821,
+      "width": 785.46875,
+      "height": 90
+    },
+    ".guide": {
+      "x": 1067.953125,
+      "y": 54,
+      "width": 284.046875,
+      "height": 699
+    },
+    ".objectives": {
+      "x": 1067.953125,
+      "y": 764,
+      "width": 284.046875,
+      "height": 161
+    }
+  },
+  "result": "Passed browser assertions in checks/lesson_browser.py"
+}
