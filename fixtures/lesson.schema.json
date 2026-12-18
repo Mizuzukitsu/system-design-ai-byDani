@@ -14,6 +14,9 @@
     "interview"
   ],
   "additionalProperties": false,
+  "if": { "properties": { "scene": { "const": "token-distribution" } } },
+  "then": { "properties": { "variants": { "items": { "required": ["settings"] } } } },
+  "else": { "properties": { "variants": { "items": { "not": { "required": ["settings"] } } } } },
   "properties": {
     "id": {
       "type": "string",
@@ -77,6 +80,17 @@
           "label": {
             "type": "string",
             "minLength": 1
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "policy", "temperature", "draw"],
+            "properties": {
+              "kind": { "const": "decoding" },
+              "policy": { "enum": ["sample", "greedy"] },
+              "temperature": { "type": "number", "exclusiveMinimum": 0 },
+              "draw": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 }
+            }
           },
           "steps": {
             "type": "array",
@@ -157,14 +171,19 @@
                         "minLength": 1
                       },
                       "value": {
-                        "type": "integer",
+                        "type": "number",
                         "minimum": 0
                       },
                       "unit": {
                         "type": "string",
                         "minLength": 1
                       }
-                    }
+                    },
+                    "oneOf": [
+                      { "properties": { "unit": { "const": "unitless divisor" }, "value": { "exclusiveMinimum": 0 } } },
+                      { "properties": { "unit": { "const": "unitless draw" }, "value": { "exclusiveMaximum": 1 } } },
+                      { "properties": { "unit": { "not": { "enum": ["unitless divisor", "unitless draw"] } }, "value": { "type": "integer" } } }
+                    ]
                   },
                   "minItems": 1
                 },

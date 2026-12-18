@@ -1,4 +1,4 @@
-import { isLesson, lessons, type LessonId } from './lessons.ts'
+import { isLesson, lessons, type LessonId, type Variant } from './lessons.ts'
 
 export const storageKey = 'ai-systems.v2'
 export const previousKey = 'ai-systems.v1'
@@ -41,8 +41,8 @@ export function parse(hash: string) {
   const data = lessons[id]
   const index = data.keys.indexOf(match[2])
   if (index < 0 || (match[3] && match[3] !== data.guide.query)) return null
-  const variants = data.lesson.variants
-  const variant = match[4] ? variants.find((v) => v.id === match[4]) : variants[0]
+  const variants: Variant[] = data.lesson.variants
+  const variant = variants.find((v) => v.id === (match[4] ?? variants[0].id))
   if (!variant) return null
   return { id, data, index, primary: variant === variants[0], variant, step: variant.steps[index] }
 }

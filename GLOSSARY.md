@@ -16,8 +16,10 @@ Show short definitions where a term first matters. Link the unit ID to the worke
 | Transformer | A neural network architecture using attention and other layers to combine and transform information. | L03 |
 | Causal attention | A way for a position to use information from itself and permitted earlier positions. | L03 |
 | Logit | A score before normalisation. In L04 each possible next token has one. | L04 |
-| Softmax | A calculation that exponentiates scores and divides each result by their sum, producing probabilities. | L04 |
-| Temperature | A positive divisor on scores before sampling. Lower values concentrate probability on higher scores. Some APIs use zero to request greedy behaviour. | L04 |
+| Softmax | A calculation that turns scores into probabilities that add up to 100%. Higher scores receive larger shares. | L04 |
+| Greedy decoding | A rule that chooses a token with the highest score at each step. | L04 |
+| Sampling | Drawing a token according to its probability. A less likely token can still win. | L04 |
+| Temperature | A setting that controls how much score differences matter. Lower values favour the leading token. Higher values spread the chances more evenly. | L04 |
 | Autoregressive generation | Choosing the next token, adding it to the sequence and repeating. | L05 |
 | Prefill and decode | Processing the starting prompt, then generating the continuation. | L06 |
 | KV cache | Stored key and value vectors from earlier positions that can save repeated attention work. | L06 |

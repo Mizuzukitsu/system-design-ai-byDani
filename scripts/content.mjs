@@ -45,7 +45,7 @@ for (const record of all) {
       throw Error(`Missing or forward prerequisite: ${record.id}/${prerequisite}`)
   seen.add(record.id)
 }
-for (const [id, { lesson, keys, labels, guide }] of Object.entries(lessons)) {
+for (const [id, { lesson, keys, labels, guide, actors }] of Object.entries(lessons)) {
   const unit = all.find((record) => record.id === id)
   if (
     lesson.id !== id ||
@@ -66,9 +66,16 @@ for (const [id, { lesson, keys, labels, guide }] of Object.entries(lessons)) {
     lesson.check.answers.some((answer) => !answer.feedback)
   )
     throw Error('Invalid assessment for ' + id)
+  if (new Set(lesson.variants.map((v) => v.id)).size !== lesson.variants.length)
+    throw Error('Duplicate variant for ' + id)
   for (const variant of lesson.variants) {
     if (String(variant.steps.map((step) => step.key)) !== String(keys))
       throw Error('Mismatched variant steps for ' + id)
+    if (actors) {
+      for (const { key, events } of variant.steps)
+        if (events.some(({ actor, target }) => !actors.includes(actor) || !actors.includes(target)))
+          throw Error('Unknown event endpoint for ' + id + '/' + key)
+    }
   }
 }
 const glossary = await readFile('GLOSSARY.md', 'utf8')

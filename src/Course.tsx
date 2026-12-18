@@ -135,6 +135,7 @@ export function Tree({
 }
 const aliases: Record<string, string> = {
   L03: 'river bank loan bank causal mask self-attention attention head positional encoding',
+  L04: 'next token logits softmax probability distribution sampling greedy decoding temperature cumulative draw',
   C07: 'context window',
   L06: 'ttft time to first token',
   A08: 'idempotency',

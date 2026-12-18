@@ -652,6 +652,14 @@ h2 {
 .guide p {
   margin-bottom: 13px;
 }
+.calculation summary {
+  font-size: max(13px, calc(var(--reading) - 1px));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.calculation p {
+  margin: 8px 0;
+}
 .idea {
   gap: 10px;
   border: 1px solid var(--idea-edge);
@@ -1217,6 +1225,42 @@ dialog .tree {
 
 .jumpGuide {
   display: none;
+}
+.distributionControls {
+  width: 100%;
+  justify-content: center;
+  margin: 4px auto 12px;
+  padding: 0 6px;
+}
+.distributionControls button {
+  flex: 0 1 124px;
+}
+.distributionControls.temperature button {
+  flex-basis: clamp(42px, 12vw, 65px);
+}
+.distributionControls b {
+  font-size: 13px;
+  padding-right: 4px;
+}
+@media (min-width: 961px) {
+  .sheet:has(.distributionControls) {
+    grid-template-rows: auto minmax(500px, 1fr) auto;
+  }
+}
+@media (max-width: 560px) {
+  [data-scene='token-distribution'] .drawing.short {
+    aspect-ratio: 370/426;
+    margin-top: 5px;
+  }
+}
+@media (max-width: 359px) {
+  .distributionControls b {
+    font-size: 12px;
+    padding-right: 0;
+  }
+  [data-scene='token-distribution'] .spaceKey {
+    font-size: 12px;
+  }
 }
 @media (max-width: 960px) {
   .jumpGuide {
