@@ -256,6 +256,7 @@ export function Label({
   x,
   y,
   text,
+  children,
   fill = 'var(--neutral)',
   size = 17,
   padding = 16,
@@ -263,6 +264,7 @@ export function Label({
   x: number
   y: number
   text: string
+  children?: React.ReactNode
   fill?: string
   size?: number
   padding?: number
@@ -282,7 +284,7 @@ export function Label({
         fill={fill}
       />
       <text y="6" textAnchor="middle" fill={ink} fontSize={size} fontWeight="750">
-        {text}
+        {children ?? text}
       </text>
     </g>
   )

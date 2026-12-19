@@ -19,6 +19,11 @@
   "else": { "properties": { "variants": { "items": { "not": { "required": ["settings"] } } } } },
   "allOf": [
     {
+      "if": { "properties": { "scene": { "const": "request-timing" } } },
+      "then": { "properties": { "variants": { "items": { "required": ["timing"] } } } },
+      "else": { "properties": { "variants": { "items": { "not": { "required": ["timing"] } } } } }
+    },
+    {
       "if": { "properties": { "scene": { "const": "reply-stream" } } },
       "then": { "properties": { "variants": { "items": { "properties": {
         "steps": { "items": { "required": ["frame"] } }
@@ -91,6 +96,18 @@
           "label": {
             "type": "string",
             "minLength": 1
+          },
+          "timing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["inputTokens", "queueMs", "prefillMs", "outputTokens", "tokensPerSecond"],
+            "properties": {
+              "inputTokens": { "type": "integer", "minimum": 1 },
+              "queueMs": { "type": "number", "minimum": 0 },
+              "prefillMs": { "type": "number", "minimum": 0 },
+              "outputTokens": { "type": "integer", "minimum": 1 },
+              "tokensPerSecond": { "type": "number", "exclusiveMinimum": 0 }
+            }
           },
           "settings": {
             "type": "object",

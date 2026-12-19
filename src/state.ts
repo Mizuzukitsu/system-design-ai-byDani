@@ -48,6 +48,12 @@ export function parse(hash: string) {
 }
 export type Scene = NonNullable<ReturnType<typeof parse>>
 
+export function metricValue({ value, unit }: { value: number; unit: string }) {
+  if (unit === 'ms') return value / 1000 + ' s'
+  if (unit === 's') return value + ' s'
+  return String(value) + (unit === 'percent' ? '%' : '')
+}
+
 function record(id: LessonId, data?: LessonProgress): LessonProgress {
   if (
     !data ||

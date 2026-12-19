@@ -28,6 +28,9 @@ Show short definitions where a term first matters. Link the unit ID to the worke
 | Prefill and decode | Processing the starting prompt, then generating the continuation. | L06 |
 | KV cache | Stored key and value vectors from earlier positions that can save repeated attention work. | L06 |
 | Time to first token (TTFT) | Time from request to first relevant output token. Name the measurement point, such as the first visible text at the client. | L06 |
+| Queue delay | Time a request spends waiting for the server to start work. | L06 |
+| Batching | Processing several requests together so they can share computation resources. Waiting for a group to fill can delay the first reply. | L06 |
+| Throughput | Work completed per unit of time across a system, such as replies per second on one server. | L06, A12 |
 | p95 and p99 | Latency thresholds at or below which roughly 95% and 99% of observations fall in a specified sample. | L07 |
 
 [Model references](SOURCES.md#model-mechanics)
