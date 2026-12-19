@@ -5,11 +5,13 @@ import platform
 import subprocess
 import threading
 from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 from playwright.sync_api import expect, sync_playwright
+
+from diagram import Handler, bounds, sample
 
 root = Path(__file__).resolve().parents[1]
 output = Path(os.environ.get('EVIDENCE_DIR', root / 'evidence' / 'L04'))
@@ -24,57 +26,6 @@ report = {
     'font': 'JetBrains Mono', 'fixture': 'L04 token-distribution v2', 'route': '#/learn/L04/predict',
     'themes': ['light', 'dark'], 'viewports': [], 'layouts': 0,
 }
-
-
-class Handler(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-
-def bounds(page):
-    problems = page.locator('.drawing').evaluate("""s => {
-      const area = s.getBoundingClientRect()
-      const items = [...s.querySelectorAll('[data-label], [data-art], [data-tile], [data-share], [data-tick], [data-ticket]')]
-      const boxes = items.map(t => t.getBoundingClientRect())
-      const issues = []
-      if (document.documentElement.scrollWidth > innerWidth || document.querySelector('main').scrollWidth > innerWidth)
-        issues.push('page overflow')
-      for (const [i,a] of boxes.entries()) {
-        if (a.left < area.left-1 || a.right > area.right+1 || a.top < area.top-1 ||
-            a.bottom > area.bottom+1) issues.push(['clipped', i, a, area])
-        for (const b of boxes.slice(i+1)) {
-          if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)
-            issues.push(['overlap', items[i].textContent, a, b])
-        }
-      }
-      for (const b of document.querySelectorAll('.stage button, .guide button')) {
-        if (b.offsetWidth && (b.scrollWidth > b.clientWidth+1 || b.getBoundingClientRect().height < 24))
-          issues.push(['button', b.outerHTML.slice(0,100)])
-      }
-      return issues
-    }""")
-    assert not problems, (page.url, page.viewport_size, problems)
-
-
-def sample(page):
-    cdp = page.context.new_cdp_session(page)
-    cdp.send('Emulation.setCPUThrottlingRate', {'rate': 4})
-    try:
-        return page.evaluate("""async () => {
-          const longFrames = []
-          const observer = new PerformanceObserver(list =>
-              longFrames.push(...list.getEntries().map(e => Math.round(e.duration))))
-          observer.observe({type:'long-animation-frame'})
-          const start = performance.now()
-          document.querySelector('[aria-label="Replay"]').click()
-          await new Promise(resolve => setTimeout(resolve, 1200))
-          observer.disconnect()
-          return {cpuSlowdown: 4, durationMs: Math.round(performance.now()-start),
-            longAnimationFramesMs: longFrames}
-        }""")
-    finally:
-        cdp.send('Emulation.setCPUThrottlingRate', {'rate': 1})
-        cdp.detach()
 
 
 def exercise(browser, url):
@@ -264,7 +215,7 @@ def exercise(browser, url):
     press('Escape')
     button('Review lesson').click()
     expect(loc('dialog')).to_contain_text('L04 · Complete')
-    expect(loc('dialog')).to_contain_text('L05 · From tokens to a reply (preview)')
+    expect(button('L05 · From tokens to a reply')).to_be_visible()
     finished = state()
     assert finished['L04']['attempts'] == 3 and finished['L04']['correct'] and finished['L04']['selfScore'] == 3
     assert finished['L03']['attempts'] == 0 and finished['L03']['selfScore'] is None

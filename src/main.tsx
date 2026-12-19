@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { Header, Tree, Explore, units, type Panel, type Unit } from './Course'
 import { Stage, useMedia } from './Stage'
 import { DistributionControls } from './DistributionDiagram'
+import { ReplyControls } from './ReplyDiagram'
 import { introductions } from '../fixtures/L04'
 import { Guide, Timeline, Controls, PositionPicker } from './Guide'
 import { Icon } from './Icons'
@@ -92,7 +93,12 @@ function App() {
   const { id, data, index, primary, variant } = current
   const { keys, lesson, labels, guide } = data
   const reading = id === 'L03' && ['mask', 'check'].includes(current.step.key)
-  const transcriptStart = reading || (id === 'L04' && current.step.key === 'check') ? index : 0
+  const transcriptStart =
+    reading ||
+    (id === 'L05' && current.step.key === 'recover') ||
+    (current.step.key === 'check' && (id === 'L04' || id === 'L05'))
+      ? index
+      : 0
   const progress = p.records[id]
   const unitIndex = units.findIndex((u) => u.id === id)
   const unit = units[unitIndex]
@@ -310,6 +316,7 @@ function App() {
                 'Teaching example · ' + (index === 4 ? variant.label : 'Tokenizer A')}
               {id === 'L03' && 'Teaching example · Each word is one token.'}
               {id === 'L04' && 'Toy model · Each place name is one token.'}
+              {id === 'L05' && 'Toy model · Simulated stream.'}
             </p>
             {variant.steps.slice(transcriptStart, index + 1).map((s, i) => (
               <section key={s.key}>
@@ -325,6 +332,7 @@ function App() {
               </section>
             ))}
             {id === 'L04' && <DistributionControls scene={current} go={go} />}
+            {id === 'L05' && <ReplyControls scene={current} go={go} />}
             {reading && (
               <>
                 <h3>Select a word</h3>

@@ -1226,14 +1226,38 @@ dialog .tree {
 .jumpGuide {
   display: none;
 }
-.distributionControls {
+.distributionControls,
+.replyControls {
   width: 100%;
   justify-content: center;
   margin: 4px auto 12px;
   padding: 0 6px;
 }
-.distributionControls button {
+.distributionControls button,
+.replyControls button {
   flex: 0 1 124px;
+}
+.replyControls button {
+  font-size: clamp(12px, 3.45vw, 14px);
+  white-space: nowrap;
+}
+.recoveryControls {
+  flex-wrap: wrap;
+}
+.recoveryControls .recoveryAction {
+  background: var(--idea);
+  font-weight: 750;
+  margin-left: 12px;
+}
+@media (max-width: 560px) {
+  .recoveryControls button {
+    flex: 1;
+    padding-inline: 3px;
+  }
+  .recoveryControls .recoveryAction {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
 }
 .distributionControls.temperature button {
   flex-basis: clamp(42px, 12vw, 65px);
@@ -1243,12 +1267,12 @@ dialog .tree {
   padding-right: 4px;
 }
 @media (min-width: 961px) {
-  .sheet:has(.distributionControls) {
+  .sheet:has(.distributionControls, .replyControls) {
     grid-template-rows: auto minmax(500px, 1fr) auto;
   }
 }
 @media (max-width: 560px) {
-  [data-scene='token-distribution'] .drawing.short {
+  :is([data-scene='token-distribution'], [data-scene='reply-stream']) .drawing.short {
     aspect-ratio: 370/426;
     margin-top: 5px;
   }
@@ -1258,7 +1282,7 @@ dialog .tree {
     font-size: 12px;
     padding-right: 0;
   }
-  [data-scene='token-distribution'] .spaceKey {
+  :is([data-scene='token-distribution'], [data-scene='reply-stream']) .spaceKey {
     font-size: 12px;
   }
 }

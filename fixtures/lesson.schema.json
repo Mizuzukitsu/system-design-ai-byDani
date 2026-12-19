@@ -17,6 +17,17 @@
   "if": { "properties": { "scene": { "const": "token-distribution" } } },
   "then": { "properties": { "variants": { "items": { "required": ["settings"] } } } },
   "else": { "properties": { "variants": { "items": { "not": { "required": ["settings"] } } } } },
+  "allOf": [
+    {
+      "if": { "properties": { "scene": { "const": "reply-stream" } } },
+      "then": { "properties": { "variants": { "items": { "properties": {
+        "steps": { "items": { "required": ["frame"] } }
+      } } } } },
+      "else": { "properties": { "variants": { "items": { "properties": {
+        "steps": { "items": { "not": { "required": ["frame"] } } }
+      } } } } }
+    }
+  ],
   "properties": {
     "id": {
       "type": "string",
@@ -107,6 +118,17 @@
               ],
               "additionalProperties": false,
               "properties": {
+                "frame": {
+                  "type": "object",
+                  "required": ["tokens", "messages", "outcome"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "tokens": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                    "messages": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+                    "outcome": { "enum": ["pending", "complete", "limit", "unknown", "cancelled"] },
+                    "recovery": { "enum": ["finished", "running", "cancelled", "saved", "waiting", "longer", "stopped", "retry"] }
+                  }
+                },
                 "key": {
                   "type": "string",
                   "minLength": 1

@@ -1,0 +1,96 @@
+{
+  "build": "index-CORK8fOi.js",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "font": "JetBrains Mono",
+  "fixture": "L05 reply-stream v3",
+  "route": "#/learn/L05/predict",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "viewports": [
+    [
+      1363,
+      936
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      680
+    ]
+  ],
+  "layouts": 348,
+  "browser": "Chromium 159.0.8154.6",
+  "geometry": {
+    ".sheet": {
+      "x": 243.484375,
+      "y": 54,
+      "width": 813.46875,
+      "height": 871
+    },
+    ".stage": {
+      "x": 257.484375,
+      "y": 154.375,
+      "width": 785.46875,
+      "height": 656.625
+    },
+    ".timeline": {
+      "x": 257.484375,
+      "y": 821,
+      "width": 785.46875,
+      "height": 90
+    },
+    ".guide": {
+      "x": 1067.953125,
+      "y": 54,
+      "width": 284.046875,
+      "height": 699
+    },
+    ".objectives": {
+      "x": 1067.953125,
+      "y": 764,
+      "width": 284.046875,
+      "height": 161
+    }
+  },
+  "pause": {
+    "timeSeconds": 0.2500320076942444,
+    "unchangedForMs": 1050
+  },
+  "desktop": {
+    "cpuSlowdown": 4,
+    "durationMs": 1200,
+    "longAnimationFramesMs": []
+  },
+  "disconnect": {
+    "pausedGapSvgUnits": 43.73685129234999,
+    "settledGapSvgUnits": 93.00005313612382,
+    "unchangedForMs": 1050
+  },
+  "recovery": {
+    "cpuSlowdown": 4,
+    "durationMs": 1201,
+    "longAnimationFramesMs": []
+  },
+  "phone": {
+    "cpuSlowdown": 4,
+    "durationMs": 1202,
+    "longAnimationFramesMs": []
+  },
+  "result": "Passed browser assertions in checks/reply_browser.py"
+}
