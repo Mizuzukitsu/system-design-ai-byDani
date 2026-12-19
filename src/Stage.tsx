@@ -115,7 +115,7 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
     decoding ||
     reply ||
     tokens ||
-    (attention ? step.key !== 'attend' && !(mask && vectors) : index < 3)
+    (attention ? step.key !== 'attend' && step.key !== 'match' && !(mask && vectors) : index < 3)
   const wordView = reading && !(mask && vectors)
   const portraitHeight =
     recovering || wordView
@@ -170,7 +170,7 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
               </span>
               <strong>
                 {metricValue(m)}
-                {id === 'L01' && !i && <small> / 2</small>}
+                {id === 'L01' && step.key !== 'check' && !i && <small> / 2</small>}
               </strong>
             </div>
           ))}
@@ -289,7 +289,9 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
         <strong className="sequence">{sequence(current)}</strong>
       )}
       <figcaption>
-        {timing && ['queue', 'prefill', 'decode', 'reply'].includes(step.key) ? (
+        {id === 'L01' && step.key === 'check' ? (
+          <span className="spaceKey">New chat</span>
+        ) : timing && ['queue', 'prefill', 'decode', 'reply'].includes(step.key) ? (
           <span className="spaceKey">Slowed replay</span>
         ) : recovering || timing || selection ? (
           <span className="spaceKey">Simulation</span>
@@ -307,6 +309,8 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
             <Icon name="grid" />
             {vectors ? 'Hide vectors' : 'Show vectors'}
           </button>
+        ) : attention && (step.key === 'match' || step.key === 'score') ? (
+          <span className="spaceKey">{step.key === 'match' ? 'One head' : 'Toy scores'}</span>
         ) : attention ? (
           <span className="spaceKey">
             <svg
@@ -337,23 +341,21 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
             <span>Profile</span>
           </div>
         )}
-        {id !== 'L01' && (
-          <button
-            className="jumpGuide"
-            onClick={() => {
-              const guide = document.getElementById('guide')
-              guide?.focus({ preventScroll: true })
-              guide?.scrollIntoView({ block: 'start' })
-            }}
-          >
-            {step.key === 'check' && (!reading || last)
-              ? 'Answer'
-              : step.key === 'predict'
-                ? 'Predict'
-                : 'Guide'}
-            <Icon name="arrow" turn={90} />
-          </button>
-        )}
+        <button
+          className="jumpGuide"
+          onClick={() => {
+            const guide = document.getElementById('guide')
+            guide?.focus({ preventScroll: true })
+            guide?.scrollIntoView({ block: 'start' })
+          }}
+        >
+          {step.key === 'check' && (!reading || last)
+            ? 'Answer'
+            : step.key === 'predict'
+              ? 'Predict'
+              : 'Guide'}
+          <Icon name="arrow" turn={90} />
+        </button>
         <button onClick={onText}>
           <Icon name="list" />
           Transcript
@@ -385,6 +387,20 @@ function Weights({ scene, small, reduced }: { scene: Scene; small: boolean; redu
   const [requests, updates, names] = step.metrics.map((m) => m.value)
   const profile = names === 1
   const cx = small ? 185 : 380
+  if (step.key === 'check')
+    return (
+      <>
+        <title id="picture-title">A reply after a nickname change</title>
+        <desc id="description">{step.transcript}</desc>
+        <Paint />
+        <Capsule x={cx} y={60} label="Nickname edited · Jo → Sam" tone="sky" />
+        <g transform={`translate(${cx} 210)`}>
+          <Tray blue={false} filled />
+        </g>
+        <Capsule x={cx} y={315} label="New chat · What’s my nickname?" small={small} />
+        <Capsule x={cx} y={386} label={withName} bubble tone="apricot" />
+      </>
+    )
   const y = small ? 316 : 313
   const x = small ? 88 : 138
   const routes = small

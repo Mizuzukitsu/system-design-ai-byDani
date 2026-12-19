@@ -212,7 +212,7 @@ def exercise(browser, url):
     button('Review lesson').click()
     expect(loc('dialog')).to_contain_text('L02 · Complete')
     finished = state()['records']
-    assert finished['L02']['attempts'] == 3 and finished['L02']['correct'] and finished['L02']['selfScore'] == 3
+    assert finished['L02']['attempts'] == 3 and not finished['L02']['correct'] and finished['L02']['assisted'] == 3 and finished['L02']['selfScore'] == 3
     assert finished['L01']['attempts'] == 0 and finished['L01']['selfScore'] is None
     keys('Escape')
     button('Replay').click()
@@ -303,7 +303,7 @@ def exercise(browser, url):
         last:'#/learn/L01/check', viewed:['predict','check'], attempts:2, correct:true
     }))""")
     upgrade.goto(url)
-    expect(upgrade.locator('.guide h2')).to_have_text('What does “Jo” prove?')
+    expect(upgrade.locator('.guide h2')).to_have_text('Why did Jo reappear?')
     upgrade.get_by_role('button', name=fixture['title']).click()
     expect(upgrade.locator('.guide h2')).to_have_text('One word, twice')
     assert upgrade.evaluate("JSON.parse(localStorage.getItem('ai-systems.v2')).records.L01.attempts") == 2

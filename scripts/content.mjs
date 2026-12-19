@@ -45,11 +45,12 @@ for (const record of all) {
       throw Error(`Missing or forward prerequisite: ${record.id}/${prerequisite}`)
   seen.add(record.id)
 }
-for (const [id, { lesson, keys, labels, guide, actors }] of Object.entries(lessons)) {
+for (const [id, { lesson, keys, labels, guide, actors, readings }] of Object.entries(lessons)) {
   const unit = all.find((record) => record.id === id)
   if (
     lesson.id !== id ||
     unit?.title !== lesson.title ||
+    unit.question !== lesson.check.question ||
     String(unit.sources) !== String(lesson.sources) ||
     String(unit.prerequisites) !== String(lesson.prerequisites)
   )
@@ -66,6 +67,15 @@ for (const [id, { lesson, keys, labels, guide, actors }] of Object.entries(lesso
     lesson.check.answers.some((answer) => !answer.feedback)
   )
     throw Error('Invalid assessment for ' + id)
+  for (const key of keys) {
+    const reading = readings[key]
+    if (
+      !reading?.title?.endsWith('?') ||
+      !reading.paragraphs?.length ||
+      reading.paragraphs.some((p) => !p.trim())
+    )
+      throw Error('Missing reading question or explanation for ' + id + '/' + key)
+  }
   if (new Set(lesson.variants.map((v) => v.id)).size !== lesson.variants.length)
     throw Error('Duplicate variant for ' + id)
   for (const variant of lesson.variants) {
@@ -104,7 +114,14 @@ if (!font || !license) throw Error('Missing local licensed font')
 await mkdir('src/generated/assets', { recursive: true })
 await writeFile('src/generated/assets/mono.woff2', Buffer.from(font, 'base64'))
 await writeFile('src/generated/assets/OFL.txt', license)
-await writeFile('src/generated/content.json', JSON.stringify({ sections, terms, refs }))
+// Validate the full catalogue above. Only implemented lessons display source links.
+const visibleRefs = Object.fromEntries(
+  Object.values(lessons).flatMap(({ lesson }) => lesson.sources.map((id) => [id, refs[id]])),
+)
+await writeFile(
+  'src/generated/content.json',
+  JSON.stringify({ sections, terms, refs: visibleRefs }),
+)
 console.log(
   all.length,
   'units,',

@@ -8,6 +8,8 @@ Before a release, check any changing vendor behaviour against the deployed versi
 
 Use the transformer paper for the architecture’s origin. Use generation and tokenizer documentation for the decoder-only examples. The specific model-selection thresholds, logits and timing values are classroom fixtures.
 
+The [LLM re-audit](evidence/LLM/REVIEW.md) records the examples checked on 19 December 2026. For the new explanations, see [training from prediction errors](https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation) in L01, [tokenizer decoding](https://huggingface.co/docs/tokenizers/api/decoders) in L02, [attention and the output mapping in sections 3.2 and 3.4](https://arxiv.org/pdf/1706.03762) in L03 and [per-layer key and value reuse](https://huggingface.co/docs/transformers/en/cache_explanation) in L06.
+
 ### LM
 
 [LLMs: What's a large language model?  |  Machine Learning  |  Google for Developers](https://developers.google.com/machine-learning/crash-course/llm/transformers) · L01, L03

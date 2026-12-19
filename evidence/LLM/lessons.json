@@ -1,0 +1,635 @@
+{
+  "L01": {
+    "build": "index-3tViwFex.js",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "fixture": "L01 frozen-weights v1",
+    "font": "JetBrains Mono",
+    "viewports": [
+      [
+        1363,
+        936
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        680
+      ]
+    ],
+    "browser": "Chromium 159.0.8154.6",
+    "geometry": {
+      ".sheet": {
+        "x": 243.484375,
+        "y": 54,
+        "width": 813.46875,
+        "height": 871
+      },
+      ".stage": {
+        "x": 257.484375,
+        "y": 154.375,
+        "width": 785.46875,
+        "height": 656.625
+      },
+      ".timeline": {
+        "x": 257.484375,
+        "y": 821,
+        "width": 785.46875,
+        "height": 90
+      },
+      ".guide": {
+        "x": 1067.953125,
+        "y": 54,
+        "width": 284.046875,
+        "height": 699
+      },
+      ".objectives": {
+        "x": 1067.953125,
+        "y": 764,
+        "width": 284.046875,
+        "height": 161
+      }
+    },
+    "result": "Passed browser assertions in checks/lesson_browser.py"
+  },
+  "L02": {
+    "build": "index-3tViwFex.js",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "font": "JetBrains Mono",
+    "fixture": "L02 token-strips v1",
+    "route": "#/learn/L02/predict",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      [
+        1363,
+        936
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        680
+      ]
+    ],
+    "browser": "Chromium 159.0.8154.6",
+    "geometry": {
+      ".sheet": {
+        "x": 243.484375,
+        "y": 54,
+        "width": 813.46875,
+        "height": 871
+      },
+      ".stage": {
+        "x": 257.484375,
+        "y": 154.375,
+        "width": 785.46875,
+        "height": 656.625
+      },
+      ".timeline": {
+        "x": 257.484375,
+        "y": 821,
+        "width": 785.46875,
+        "height": 90
+      },
+      ".guide": {
+        "x": 1067.953125,
+        "y": 54,
+        "width": 284.046875,
+        "height": 699
+      },
+      ".objectives": {
+        "x": 1067.953125,
+        "y": 764,
+        "width": 284.046875,
+        "height": 161
+      }
+    },
+    "pause": "SVG time and position unchanged for 1050 ms, resumed travel",
+    "idsReplayDesktop": {
+      "cpuSlowdown": 4,
+      "durationMs": 2217,
+      "frames": 134,
+      "longestIntervalMs": 17,
+      "longAnimationFramesMs": []
+    },
+    "idsReplayPhone": {
+      "cpuSlowdown": 4,
+      "durationMs": 2216,
+      "frames": 134,
+      "longestIntervalMs": 17,
+      "longAnimationFramesMs": [
+        50
+      ]
+    },
+    "result": "Passed browser assertions in checks/token_browser.py"
+  },
+  "L03": {
+    "build": "index-3tViwFex.js",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "font": "JetBrains Mono",
+    "fixture": "L03 causal-attention v2",
+    "route": "#/learn/L03/predict",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      [
+        1363,
+        936
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        680
+      ]
+    ],
+    "layouts": 288,
+    "browser": "Chromium 159.0.8154.6",
+    "geometry": {
+      ".sheet": {
+        "x": 243.484375,
+        "y": 54,
+        "width": 813.46875,
+        "height": 871
+      },
+      ".stage": {
+        "x": 257.484375,
+        "y": 154.375,
+        "width": 785.46875,
+        "height": 656.625
+      },
+      ".timeline": {
+        "x": 257.484375,
+        "y": 821,
+        "width": 785.46875,
+        "height": 90
+      },
+      ".guide": {
+        "x": 1067.953125,
+        "y": 54,
+        "width": 284.046875,
+        "height": 646.859375
+      },
+      ".objectives": {
+        "x": 1067.953125,
+        "y": 711.859375,
+        "width": 284.046875,
+        "height": 222
+      }
+    },
+    "pause": "Unchanged SVG time and position for 1050 ms, resumed travel",
+    "maskDesktop": {
+      "cpuSlowdown": 4,
+      "durationMs": 2901,
+      "longAnimationFramesMs": []
+    },
+    "maskPhone": {
+      "cpuSlowdown": 4,
+      "durationMs": 2901,
+      "longAnimationFramesMs": []
+    },
+    "result": "Passed browser assertions in checks/attention_browser.py"
+  },
+  "L04": {
+    "build": "index-3tViwFex.js",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "font": "JetBrains Mono",
+    "fixture": "L04 token-distribution v2",
+    "route": "#/learn/L04/predict",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      [
+        1363,
+        936
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        680
+      ]
+    ],
+    "layouts": 432,
+    "browser": "Chromium 159.0.8154.6",
+    "geometry": {
+      ".sheet": {
+        "x": 243.484375,
+        "y": 54,
+        "width": 813.46875,
+        "height": 871
+      },
+      ".stage": {
+        "x": 257.484375,
+        "y": 154.375,
+        "width": 785.46875,
+        "height": 656.625
+      },
+      ".timeline": {
+        "x": 257.484375,
+        "y": 821,
+        "width": 785.46875,
+        "height": 90
+      },
+      ".guide": {
+        "x": 1067.953125,
+        "y": 54,
+        "width": 284.046875,
+        "height": 719.78125
+      },
+      ".objectives": {
+        "x": 1067.953125,
+        "y": 784.78125,
+        "width": 284.046875,
+        "height": 161
+      }
+    },
+    "pause": {
+      "timeSeconds": 0.23333600163459778,
+      "unchangedForMs": 1050
+    },
+    "desktop": {
+      "cpuSlowdown": 4,
+      "durationMs": 1201,
+      "longAnimationFramesMs": []
+    },
+    "phone": {
+      "cpuSlowdown": 4,
+      "durationMs": 1201,
+      "longAnimationFramesMs": []
+    },
+    "result": "Passed browser assertions in checks/distribution_browser.py"
+  },
+  "L05": {
+    "build": "index-3tViwFex.js",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "font": "JetBrains Mono",
+    "fixture": "L05 reply-stream v3",
+    "route": "#/learn/L05/predict",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      [
+        1363,
+        936
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        680
+      ]
+    ],
+    "layouts": 348,
+    "browser": "Chromium 159.0.8154.6",
+    "geometry": {
+      ".sheet": {
+        "x": 243.484375,
+        "y": 54,
+        "width": 813.46875,
+        "height": 871
+      },
+      ".stage": {
+        "x": 257.484375,
+        "y": 154.375,
+        "width": 785.46875,
+        "height": 656.625
+      },
+      ".timeline": {
+        "x": 257.484375,
+        "y": 821,
+        "width": 785.46875,
+        "height": 90
+      },
+      ".guide": {
+        "x": 1067.953125,
+        "y": 54,
+        "width": 284.046875,
+        "height": 728.71875
+      },
+      ".objectives": {
+        "x": 1067.953125,
+        "y": 793.71875,
+        "width": 284.046875,
+        "height": 161
+      }
+    },
+    "pause": {
+      "timeSeconds": 0.24999000132083893,
+      "unchangedForMs": 1050
+    },
+    "desktop": {
+      "cpuSlowdown": 4,
+      "durationMs": 1201,
+      "longAnimationFramesMs": []
+    },
+    "disconnect": {
+      "pausedGapSvgUnits": 43.73685129234999,
+      "settledGapSvgUnits": 93.00005313612382,
+      "unchangedForMs": 1050
+    },
+    "recovery": {
+      "cpuSlowdown": 4,
+      "durationMs": 1201,
+      "longAnimationFramesMs": []
+    },
+    "phone": {
+      "cpuSlowdown": 4,
+      "durationMs": 1201,
+      "longAnimationFramesMs": []
+    },
+    "result": "Passed browser assertions in checks/reply_browser.py"
+  },
+  "L06": {
+    "build": "index-3tViwFex.js",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "font": "JetBrains Mono",
+    "fixture": "L06 request-timing v3",
+    "route": "#/learn/L06/predict",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      [
+        1363,
+        936
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        680
+      ]
+    ],
+    "layouts": 648,
+    "browser": "Chromium 159.0.8154.6",
+    "geometry": {
+      ".sheet": {
+        "x": 243.484375,
+        "y": 54,
+        "width": 813.46875,
+        "height": 871
+      },
+      ".stage": {
+        "x": 257.484375,
+        "y": 154.375,
+        "width": 785.46875,
+        "height": 656.625
+      },
+      ".timeline": {
+        "x": 257.484375,
+        "y": 821,
+        "width": 785.46875,
+        "height": 90
+      },
+      ".guide": {
+        "x": 1067.953125,
+        "y": 54,
+        "width": 284.046875,
+        "height": 699
+      },
+      ".objectives": {
+        "x": 1067.953125,
+        "y": 764,
+        "width": 284.046875,
+        "height": 161
+      }
+    },
+    "paused": {
+      "waitMs": 1050,
+      "timeSeconds": 0.3499859869480133,
+      "position": 95.7688980102539
+    },
+    "desktop": {
+      "cpuSlowdown": 4,
+      "durationMs": 1205,
+      "longAnimationFramesMs": []
+    },
+    "firstMarkerX": {
+      "1363": [
+        559,
+        559
+      ],
+      "1440": [
+        590,
+        590
+      ],
+      "1024": [
+        291,
+        291
+      ],
+      "768": [
+        296,
+        296
+      ],
+      "390": [
+        144,
+        144
+      ],
+      "320": [
+        119,
+        119
+      ]
+    },
+    "phone": {
+      "cpuSlowdown": 4,
+      "durationMs": 1202,
+      "longAnimationFramesMs": [
+        109
+      ]
+    },
+    "result": "Passed browser assertions in checks/timing_browser.py"
+  },
+  "L07": {
+    "build": "index-3tViwFex.js",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "font": "JetBrains Mono",
+    "fixture": "L07 model-selection v2",
+    "route": "#/learn/L07/predict",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      [
+        1363,
+        936
+      ],
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        320,
+        680
+      ]
+    ],
+    "layouts": 204,
+    "motion": [
+      "normal",
+      "reduced"
+    ],
+    "inputs": [
+      "pointer",
+      "keyboard"
+    ],
+    "expandedGuides": 84,
+    "browser": "Chromium 159.0.8154.6",
+    "geometry": {
+      ".sheet": {
+        "x": 243.484375,
+        "y": 54,
+        "width": 813.46875,
+        "height": 871
+      },
+      ".stage": {
+        "x": 257.484375,
+        "y": 154.375,
+        "width": 785.46875,
+        "height": 656.625
+      },
+      ".timeline": {
+        "x": 257.484375,
+        "y": 821,
+        "width": 785.46875,
+        "height": 90
+      },
+      ".guide": {
+        "x": 1067.953125,
+        "y": 54,
+        "width": 284.046875,
+        "height": 721.375
+      },
+      ".objectives": {
+        "x": 1067.953125,
+        "y": 786.375,
+        "width": 284.046875,
+        "height": 161
+      }
+    },
+    "desktop": {
+      "cpuSlowdown": 4,
+      "durationMs": 1201,
+      "longAnimationFramesMs": []
+    },
+    "paused": {
+      "waitMs": 1050,
+      "timeSeconds": 0.2999899983406067,
+      "positions": [
+        83.99720001220703,
+        83.99720001220703
+      ]
+    },
+    "phone": {
+      "cpuSlowdown": 4,
+      "durationMs": 1202,
+      "longAnimationFramesMs": []
+    },
+    "result": "Passed browser assertions in checks/selection_browser.py"
+  }
+}

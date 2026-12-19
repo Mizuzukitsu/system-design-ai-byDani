@@ -72,10 +72,13 @@ export const prediction = {
   ],
 }
 
-function counts(tokens?: number) {
+export const checkInput = 'reading reading reading'
+const checkQuestion =
+  'How many tokens does tokenizer A need for “' + checkInput + '”? Explain where both spaces go.'
+function counts(tokens?: number, text = input) {
   return [
-    { name: 'Characters', value: input.length, unit: 'characters' },
-    { name: 'Words', value: input.split(' ').length, unit: 'words' },
+    { name: 'Characters', value: text.length, unit: 'characters' },
+    { name: 'Words', value: text.split(' ').length, unit: 'words' },
     ...(tokens === undefined ? [] : [{ name: 'Tokens', value: tokens, unit: 'tokens' }]),
   ]
 }
@@ -107,7 +110,7 @@ const first = [
     status: 'Mechanism',
     heading: 'Where did the space go?',
     explanation:
-      'Tokenizer A looks for matches in its vocabulary, a list of pieces it can use. It finds “read”, then “ing”. The space and the next “reading” match a single entry.',
+      'Follow the brackets from left to right. A takes the longest match in its vocabulary, the list of available pieces. It finds “read” and “ing”. The space plus the second “reading” matches a single entry.',
     transcript: 'Tokenizer A splits “' + input + '” into ' + a.count + ' tokens. ' + spans(a),
     events: a.tokens.map((t) => event('input', 'splits into', 'tokens', t.text)),
     metrics: counts(a.count),
@@ -134,7 +137,7 @@ const first = [
     status: 'Result',
     heading: 'Get the text back',
     explanation:
-      'The decoder looks up all three IDs and joins the pieces in order. ID 9 already includes the space. Adding a space between every pair would split the first word.',
+      'The tokenizer decodes the three IDs by looking up and joining their pieces in order. ID 9 already includes the space. Adding a space between every pair would split the first word.',
     transcript:
       'Decode ' +
       a.sequence +
@@ -149,14 +152,12 @@ const check = {
   key: 'check',
   status: 'Quick check',
   heading: 'Back to tokenizer A',
-  explanation:
-    'Use the original vocabulary for the two copies of “reading”. Count only the text shown.',
+  explanation: checkQuestion,
   transcript:
-    'The input is “' +
-    input +
-    '”. Use tokenizer A again. Count the tokens before revealing the reasoning.',
-  events: [event('input', 'reviews', 'tokenizer', input)],
-  metrics: counts(),
+    checkQuestion +
+    ' A uses the longest match. Its entries are “ing”, “space + reading” and “read”.',
+  events: [event('input', 'reviews', 'tokenizer', checkInput)],
+  metrics: counts(undefined, checkInput),
 }
 function variant(id: Vocabulary) {
   const example = examples[id]
@@ -172,8 +173,8 @@ function variant(id: Vocabulary) {
         heading: 'Switch the tokenizer',
         explanation:
           id === 'a'
-            ? 'Model B uses a tokenizer with one extra entry, “reading” without a space. Predict the new count, then switch to B.'
-            : 'Tokenizer B matches the whole first word to ID 12. ID 9 still includes the space. The input still has ' +
+            ? 'Both tokenizers take the longest match. B adds “reading” without a space. At the first letter, will it take “read” or “reading”? Predict the new count, then switch to B.'
+            : '“reading” is a longer match than “read”, so B uses ID 12 for the whole first word. ID 9 still includes the space. The input still has ' +
               input.length +
               ' characters.',
         transcript:
@@ -213,25 +214,25 @@ export const lesson = {
   ],
   variants: [variant('a'), variant('b')],
   check: {
-    question: 'How many tokens does “reading reading” use with tokenizer A?',
+    question: checkQuestion,
     answers: [
       {
-        label: '2 tokens',
+        label: '3 tokens',
         correct: false,
         feedback:
-          'That counts words. Tokenizer B can match the first word in one piece. A needs “read” and “ing”.',
+          'That counts whole words. A has no entry for “reading” without a leading space. Start again at the first letter.',
       },
       {
-        label: '3 tokens',
-        correct: true,
+        label: '6 tokens',
+        correct: false,
         feedback:
-          'Three tokens. “read” and “ing” form the first word. ID 9 covers the space and the second word. A real request also depends on the model’s tokenizer and chat format.',
+          'Two pieces per word misses the two longer matches beginning with a space. Try each boundary from left to right.',
       },
       {
         label: '4 tokens',
-        correct: false,
+        correct: true,
         feedback:
-          'Splitting each word in two would give four. The space lets A match the whole second word in a single token.',
+          '“read” and “ing” start the sequence. Each space belongs to the “ reading” token after it. That gives 2 + 1 + 1 = 4 tokens, with IDs [4, 7, 9, 9].',
       },
     ],
   },
@@ -249,14 +250,67 @@ export const guide = {
   goalSteps: ['split', 'decode', 'compare'],
   revisit: 'split',
   retry: 'Revisit the split',
-  bridge: 'Next in L03, see how the words around a token help the model interpret it.',
+  bridge:
+    'An ID selects the same starting numbers each time. How can the words around it change the result?',
   score: 'Explains how to count formatted samples for each model and compare usage.',
   notes: {
     title: 'How does the model use a token ID?',
     paragraphs: [
-      'In L01, the model used learned numbers called weights. Here the tokenizer supplies the input. The model uses each ID to look up a list of learned numbers for that token. An ID only makes sense with the matching vocabulary.',
+      'The tokenizer supplies IDs. The model stores learned numbers in a table. The model uses each ID to look up a list of learned numbers for that token. An ID only makes sense with the matching vocabulary.',
       'A tokenizer can group part of a word, a space with a word, or even individual bytes. Some tokenizers also change the text before splitting it. This example keeps every character, so decoding the full sequence returns exactly what you typed.',
     ],
     references: ['Hugging Face · Tokenization algorithms', 'Hugging Face · Chat templates'],
+  },
+}
+
+export const introductions: Record<string, string> = {
+  split: 'Follow each bracket down. The blank before the second word belongs to a token.',
+  ids: 'Read the labels in order. Each ID identifies one vocabulary entry.',
+  decode: 'Follow the IDs back to text. Keep every space that belongs to a token.',
+  compare: 'The text stays fixed. Only the list of available pieces changes.',
+  check: 'Three copies this time. Use the longest matching entry in vocabulary A.',
+}
+
+export const readings = {
+  predict: {
+    title: 'How should I read the tape?',
+    paragraphs: [
+      'Each box is one character. Count seven letters, one space and seven more letters. That gives 15 characters and two words.',
+      'The empty-looking box has a small mark so you can follow it during the split. What else do you need to count tokens?',
+    ],
+  },
+  split: {
+    title: 'Why does the first word split?',
+    paragraphs: [
+      'A has no entry for the whole word at the start. At character 1, “read” matches. At character 5, “ing” matches. Character 8 is a blank, so the entry that begins with a blank can now match.',
+      'That gives 2 tokens for the first word plus 1 for the space and second word. Other tokenizers can use different rules or work with bytes.',
+    ],
+  },
+  ids: {
+    title: 'Does a bigger ID mean a better match?',
+    paragraphs: [
+      'Read the numbers like row IDs in a table. ID 9 names “ reading”. ID 4 names “read”. Their difference, 5, says nothing about meaning or importance.',
+      'A model expects its own vocabulary. Sending IDs from a different tokenizer could select entirely different rows.',
+    ],
+  },
+  decode: {
+    title: 'Why join the entire sequence?',
+    paragraphs: [
+      'Here “read” + “ing” builds a single word. Inserting a blank between the two pieces gives “read ing”. The next entry already carries its own blank.',
+      'Some tokenizers normalize text first, for example by changing case. Decoding can then restore the normalized text without recovering every original character.',
+    ],
+  },
+  compare: {
+    title: 'How would I estimate a support ticket?',
+    paragraphs: [
+      'Both runs process 15 characters. A uses three tokens. B combines the first two pieces into one and keeps the last piece, saving one token.',
+      'In a real chat, the template adds markers for roles such as user and assistant. Format the entire request, then count with the matching tokenizer. Compare with service usage for tickets in each language.',
+    ],
+  },
+  check: {
+    title: 'How do I use this vocabulary?',
+    paragraphs: [
+      'Begin at the first unconsumed character. Find the longest entry that starts there, then move past it. Count the matches you made. The space symbol represents one actual blank.',
+    ],
   },
 }

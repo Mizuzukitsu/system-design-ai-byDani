@@ -183,6 +183,8 @@ def exercise(browser, url):
     expect(loc('dialog section')).to_have_count(6)
     expect(loc('dialog section').last).to_contain_text('Completion is unknown')
     loc('dialog .replyControls button').first.click()
+    expect(loc('dialog')).to_be_visible()
+    p.keyboard.press('Escape')
     ending('end')
     p.emulate_media(reduced_motion='no-preference')
     button('Disconnect').click()
@@ -261,6 +263,8 @@ def exercise(browser, url):
     expect(loc('dialog section')).to_have_count(1)
     expect(loc('dialog section')).to_contain_text('cancels generation')
     loc('dialog .recoveryAction').click()
+    expect(loc('dialog')).to_be_visible()
+    p.keyboard.press('Escape')
     recovery('Cancelled', 'Cancelled', ['At noon.'], ['1','0'], 'Retry as R8')
     p.emulate_media(reduced_motion='no-preference')
     button('Retry as R8').click()
@@ -354,7 +358,7 @@ def exercise(browser, url):
     expect(loc('dialog')).to_contain_text('L05 · Complete')
     expect(button('L06 · Where the time goes')).to_be_visible()
     finished = state()
-    assert finished['L05']['attempts'] == 3 and finished['L05']['correct']
+    assert finished['L05']['attempts'] == 3 and not finished['L05']['correct'] and finished['L05']['assisted'] == 3
     assert finished['L05']['selfScore'] == 3 and finished['L04']['attempts'] == 0
     press('Escape')
     button('Replay').click()

@@ -825,6 +825,10 @@ dialog {
 dialog::backdrop {
   background: #1c18136b;
 }
+/* Keep earlier diagrams and feedback out of view during independent recall. */
+dialog:has(.answers, .recallCases)::backdrop {
+  background: var(--page, #f4ebe0);
+}
 .dialogBody {
   padding: 20px;
   overflow-wrap: anywhere;
@@ -1093,7 +1097,11 @@ dialog .tree {
   .rail {
     display: flex;
   }
-  .dialogBody {
+  /* Keep earlier diagrams and feedback out of view during independent recall. */
+dialog:has(.answers, .recallCases)::backdrop {
+  background: var(--page, #f4ebe0);
+}
+.dialogBody {
     padding: 14px;
   }
 }
@@ -1427,14 +1435,14 @@ dialog .tree {
   }
 }
 @media (min-width: 961px) {
-  /* The guide can wrap to an extra line while the slider is being dragged. */
-  .sheet:has([data-scene='model-selection']) {
+  /* Keep the drawing in view while the learner expands the guide. */
+  .sheet {
     align-self: start;
     min-height: calc(100dvh - 65px);
   }
 }
 @media (min-width: 961px) and (min-height: 850px) {
-  .sheet:has([data-scene='model-selection']) {
+  .sheet {
     position: sticky;
     top: 54px;
   }
@@ -1475,4 +1483,33 @@ dialog .tree {
   [data-scene='model-selection'] .spaceKey {
     font-size: 12px;
   }
+}
+
+@media (max-width: 960px) {
+  [data-scene='frozen-weights'] .legend {
+    display: none;
+  }
+}
+@media (max-width: 799px) {
+  .diagramReading summary {
+    font-size: var(--reading);
+  }
+}
+
+.answers {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.answers p {
+  margin: 0;
+}
+.practiceNote {
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.practiceRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 0 12px;
 }

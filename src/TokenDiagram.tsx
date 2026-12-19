@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { examples, input, range, spoken, type Token } from '../fixtures/L02'
+import { checkInput, examples, input, range, spoken, type Token } from '../fixtures/L02'
 import { Label, Paint, Tokenizer } from './Artwork'
 import { Icon } from './Icons'
 import type { Scene } from './state'
@@ -121,17 +121,7 @@ function Arrow({
   )
 }
 
-function Printer({
-  cx,
-  small,
-  reduced,
-  check,
-}: {
-  cx: number
-  small: boolean
-  reduced: boolean
-  check: boolean
-}) {
+function Printer({ cx, small, reduced }: { cx: number; small: boolean; reduced: boolean }) {
   return (
     <>
       <Arrow x={cx} from={125} to={small ? 168 : 178} delay={reduced ? undefined : 0} dotted />
@@ -147,7 +137,7 @@ function Printer({
         fontSize="16"
         fontWeight="650"
       >
-        {check ? 'How many tokens in all?' : 'Same word, same token count?'}
+        Same word, same token count?
       </text>
     </>
   )
@@ -218,6 +208,36 @@ export function TokenDiagram({ scene, small, reduced, join }: Props) {
   const tileY = small ? 184 : 200
   const idY = small ? 275 : 316
   const firstWord = example.tokens.filter((t) => t.end <= input.indexOf(' ')).length
+  if (step.key === 'check')
+    return (
+      <>
+        <title id="picture-title">Tokenizer A · New message</title>
+        <desc id="description">{step.transcript}</desc>
+        <Paint />
+        <Label x={cx} y={54} text="Input text" />
+        <Label
+          x={cx}
+          y={117}
+          text={checkInput.replaceAll(' ', '␣')}
+          size={small ? 19 : 25}
+          fill="var(--sky)"
+        />
+        <g transform={`translate(${cx} 220) scale(.78)`}>
+          <Tokenizer />
+        </g>
+        <Label x={cx} y={314} text="Vocabulary A · Longest match" size={17} />
+        {['ing', '␣reading', 'read'].map((t, i) => (
+          <Label
+            key={t}
+            x={cx + (i - 1) * (small ? 116 : 150)}
+            y={385}
+            text={t}
+            size={small ? 16 : 21}
+            fill="var(--violet)"
+          />
+        ))}
+      </>
+    )
   const message = selected
     ? range(selected) +
       (selected.text.startsWith(' ') ? ' · Includes the space' : ' · ' + selected.text)
@@ -233,7 +253,7 @@ export function TokenDiagram({ scene, small, reduced, join }: Props) {
       <Label x={cx} y={25} text={heading} fill={hidden ? 'var(--neutral)' : 'var(--violet)'} />
       <Tape x={left} y={81} pitch={pitch} selected={selected} />
       {hidden ? (
-        <Printer cx={cx} reduced={reduced} small={small} check={step.key === 'check'} />
+        <Printer cx={cx} reduced={reduced} small={small} />
       ) : (
         <>
           {!small && (

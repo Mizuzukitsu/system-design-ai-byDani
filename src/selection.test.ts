@@ -119,7 +119,7 @@ test('each step explains its visual and the worked comparisons use the full obse
     candidates.map((c) => evaluate({ ...c, p95Ms: c.p95Ms + 600 }, 85).eligible),
     [true, false],
   )
-  assert.match(readings.time.paragraphs.at(-1)!, /2\.1 s.*1\.5 s/)
+  assert.match(readings.time.paragraphs.at(-1)!, /0\.5 s.*2 s and just meet.*1\.4 s/)
   assert.match(insight('choose', 88)[1], /exactly on the line/)
   assert.match(insight('choose', 89)[1], /1 answer short/)
   assert.match(insight('choose', 95)[1], /7 answers short.*1 answer to spare/)
@@ -134,7 +134,10 @@ test('prediction and check withhold the solution, a revisit restores the floor w
   assert.deepEqual(assessment.metrics.map(metricValue), ['95%', '2 s'])
   assert.doesNotMatch(assessment.transcript, /€0\.|Only model B|choose B|B qualifies/)
   assert.equal(check.answers.filter((a) => a.correct).length, 1)
-  assert.match(check.answers.find((a) => a.correct)!.feedback, /€4 ÷ 96 ≈ €0.0417.*long-run/)
+  assert.match(
+    check.answers.find((a) => a.correct)!.feedback,
+    /1\.5 s.*7 answers short.*2\.1 s.*0\.1 s.*Neither qualifies/,
+  )
   const seen = keys.reduce((p, _, i) => visit(p, route('L07', i, '94')), initial)
   const revisited = visit(seen, '#/learn/L07/choose?floor=94')
   assert.deepEqual(restore(JSON.stringify(revisited)), revisited)

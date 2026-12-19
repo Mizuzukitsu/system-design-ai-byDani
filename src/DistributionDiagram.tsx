@@ -1,5 +1,6 @@
 import {
   distribution,
+  checkDraw,
   percent,
   policies,
   prefix,
@@ -324,7 +325,7 @@ export function DistributionDiagram({
   const decode = key === 'decode'
   const tune = key === 'temperature'
   const check = key === 'check'
-  const d = distribution(tune ? settings.temperature : 1, settings.draw)
+  const d = distribution(tune ? settings.temperature : 1, check ? checkDraw : settings.draw)
   const { policy } = settings
   const spacing = small ? 119 : 222
   const waitForDraw = decode && policy === 'sample'
@@ -397,8 +398,13 @@ export function DistributionDiagram({
                 </g>
               )}
               {softmax && (
-                <text y={tileY + 72} data-label="">
-                  {t.weight + ' of ' + d.total}
+                <text
+                  y={tileY + 70}
+                  fontSize={small ? 15 : 18}
+                  data-label=""
+                  data-conversion={t.id}
+                >
+                  {scoreLabel(t.logit) + ' → ' + t.weight}
                 </text>
               )}
               {!(predict || scores) && (
@@ -423,7 +429,13 @@ export function DistributionDiagram({
           />
         )}
         {check && (
-          <Label x={0} y={small ? 344 : 407} text={'Draw ' + d.draw} fill="#ffd6ca" size={18} />
+          <Label
+            x={0}
+            y={small ? 344 : 407}
+            text={'Draw ' + tick(d.draw)}
+            fill="#ffd6ca"
+            size={18}
+          />
         )}
         {(decode || tune || check) && (
           <g id="results">

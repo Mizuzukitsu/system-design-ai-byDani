@@ -23,7 +23,7 @@ The focus is application and agent system design. Training a foundation model, d
 
 ## Progress and feedback
 
-Track last position, viewed steps, questions attempted and mastery separately. A visited lesson is in progress. Complete a lesson when its essential steps have been viewed and its check has been attempted. Mark demonstrated understanding only after a correct check or an explicitly recorded self-assessment. Reveal the distinction in progress details. Never infer mastery from elapsed time.
+Track last position, viewed steps, questions attempted and mastery separately. A visited lesson is in progress. Complete a lesson when its essential steps have been viewed and its check has been attempted. Record independent success only for a correct first choice before feedback on that problem. Keep helped attempts, reveals and self-scores distinct. Offer a fresh problem after help and on a later visit through Practice. Never infer mastery from elapsed time.
 
 When a learner returns, offer the last incomplete lesson and one missed concept. Explain why a wrong choice is tempting and make the relevant scene replayable. Save only learner preferences and local progress under a versioned key. If browser storage is blocked, continue in memory and disclose that progress ends with the session. Confirm a requested reset before discarding records.
 

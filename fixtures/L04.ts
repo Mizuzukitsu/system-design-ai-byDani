@@ -2,6 +2,7 @@
 export const prompt = 'Where should we meet?'
 export const prefix = 'At the'
 export const draw = 0.72
+export const checkDraw = 0.6
 export const candidates = [
   { id: 'park', word: 'park', weight: 6 },
   { id: 'cafe', word: 'café', weight: 3 },
@@ -58,6 +59,7 @@ export const introductions: Record<string, string> = {
   scores: 'A score tells you how strongly the model favours a token.',
   softmax: 'Softmax turns scores into probabilities that add up to 100%.',
   decode: 'A decoding rule chooses which token comes next.',
+  check: 'Use a new draw on the exact boundary. Keep the scores and their order fixed.',
   temperature: 'Temperature controls how much the gaps between scores matter.',
 }
 const whySoftmax =
@@ -112,7 +114,7 @@ function intervals({ tokens }: Distribution) {
   return tokens.map((t) => t.word + ' [' + tick(t.start) + ', ' + tick(t.end) + ')').join(', ')
 }
 const question =
-  'At temperature 1, which token does a draw of 0.72 select? Which does greedy decoding select?'
+  'At temperature 1 the draw is exactly 0.60. Which tokens do sampling and greedy decoding choose? Explain which range owns the boundary.'
 const first = [
   {
     key: 'predict',
@@ -134,7 +136,7 @@ const first = [
     status: 'Mechanism',
     heading: 'Which token leads?',
     explanation:
-      'The model uses its last vector to score each possible next token. Each score is called a logit. A higher score means the model favours that token more. Scores can even be negative.',
+      'Follow “At the” down. The last position’s vector carries clues from the request and reply so far. The model maps it to one score per possible next token. A score is called a logit. The largest one here is about 1.79.',
     transcript:
       'After “' +
       prefix +
@@ -155,10 +157,10 @@ const first = [
     status: 'Mechanism',
     heading: 'What is softmax?',
     explanation:
-      'Softmax gives higher scores a larger share of the chances. First it turns the three scores into positive weights, here 6, 3 and 1. Then it divides each weight by the total. So “park” gets 6 out of 10, or 60%.',
+      'Start at park. The arrow goes from the score (rounded to 1.79) to 6 tickets. The exponential function converts the exact score. Softmax divides by all 6 + 3 + 1 = 10 tickets. So 6 ÷ 10 = 60%. These temporary amounts change with the scores. The model’s trained weights stay fixed.',
     transcript:
       introductions.softmax +
-      ' The weights are 6, 3 and 1. Divide by their total, 10. Imagine 10 equally likely tickets. ' +
+      ' From scores of about 1.79, 1.10 and 0, exponentiating the exact scores gives 6, 3 and 1. These temporary amounts are separate from trained weights. Divide by their total, 10. Imagine 10 equally likely tickets. ' +
       base.tokens
         .map((t) => t.word + ' ' + t.weight + '/' + base.total + ' = ' + percent(t.probability))
         .join(', ') +
@@ -255,7 +257,7 @@ const check = {
   events: [
     { actor: 'distribution', verb: 'asks for both results', target: 'check', payload: question },
   ],
-  metrics: metrics(1),
+  metrics: metrics(1).map((m) => (m === drawMetric ? { ...m, value: checkDraw } : m)),
 }
 export function insight(key: string, d: Distribution) {
   switch (key) {
@@ -319,13 +321,13 @@ export const lesson = {
         label: 'Sample park, greedy park',
         correct: false,
         feedback:
-          'The biggest share wins under greedy decoding. Sampling can pick a smaller share. Does 0.72 fit inside the first 0.60?',
+          'The biggest share wins under greedy decoding. Sampling can pick a smaller share. Which side of the boundary includes 0.60?',
       },
       {
         label: 'Sample café, greedy park',
         correct: true,
         feedback:
-          'The café covers 0.60 up to, but excluding, 0.90. That contains 0.72. Greedy takes “park” at 60%. Neither rule checks whether a place is open.',
+          'The first range ends just before 0.60. The café starts at 0.60, so it gets the boundary draw. Greedy takes “park” at 60%. Neither rule checks whether a place is open.',
       },
       {
         label: 'Sample park, greedy café',
@@ -348,7 +350,8 @@ export const guide = {
   goalSteps: ['softmax', 'decode', 'temperature'],
   revisit: 'decode',
   retry: 'Try the draw again',
-  bridge: 'In L05, each chosen token joins the reply and becomes part of the next prediction.',
+  bridge:
+    'One choice extends the input. Who makes the following choice, and when does the reader see it?',
   score: 'Compares variety and correctness separately on repeated, matched prompts.',
   notes: {
     title: 'How does the model choose?',
@@ -359,5 +362,43 @@ export const guide = {
       'Replay shows the same draw again. To measure variability in an application, repeat each prompt with fresh draws and compare results against evidence such as the venue’s opening hours.',
     ],
     references: ['Hugging Face · Text generation', 'Hugging Face · Greedy search and sampling'],
+  },
+}
+
+export const readings = {
+  predict: {
+    title: 'What stays fixed across the two runs?',
+    paragraphs: [
+      'Both runs start with the same question, the same words “At the” and the same three scores. Each place name includes its leading space.',
+      'Consider how a service might use a list of scores. Does the list itself describe a decision rule?',
+    ],
+  },
+  scores: {
+    title: 'How does a vector become a score?',
+    paragraphs: [
+      'Each candidate has a learned pattern of numbers. A simple scoring layer multiplies matching entries of the final vector and that pattern, then adds the products.',
+      'For a tiny example, [5, 2] paired with [1, 0] gives 5 × 1 + 2 × 0 = 5. Pair it with [0, 1] instead and the score is 2. The meeting example uses a new set of scores. They can be negative and have no units.',
+    ],
+  },
+  softmax: {
+    title: 'Why does a zero score still get a ticket?',
+    paragraphs: calculations.softmax,
+  },
+  decode: {
+    title: 'How do the tickets become intervals?',
+    paragraphs: [
+      'Lay the tickets end to end on a line of length 1. Six tenths belong to park. The next three tenths reach 0.60 + 0.30 = 0.90. The remaining tenth belongs to pier.',
+      'A draw of exactly 0.90 goes to pier. Each range includes its left edge and excludes its right edge so a boundary belongs to just one token. A fresh draw can change the sample. Replay keeps it fixed.',
+    ],
+  },
+  temperature: {
+    title: 'How much does cooling change the odds?',
+    paragraphs: calculations.temperature,
+  },
+  check: {
+    title: 'How should I read the draw?',
+    paragraphs: [
+      'Keep the places in the order shown. Mark each range on a line from 0 to 1. Decide which rule uses the point on the line and which uses the ranking.',
+    ],
   },
 }

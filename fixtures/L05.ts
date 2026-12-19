@@ -62,8 +62,16 @@ const predict = {
   key: 'predict',
   status: 'Prediction',
   heading: 'Who finishes the reply?',
-  explanation: 'You’ve picked the café. Your prompt is “What time?” ' + firstSpace,
-  transcript: 'Your prompt is “' + prompt + '”. ' + firstSpace + ' ' + prediction.question,
+  explanation:
+    'You’ve picked the café. The prompt “What time?” gives no meeting time. We’ll use an invented reply to follow generation. ' +
+    firstSpace,
+  transcript:
+    'Your prompt is “' +
+    prompt +
+    '”. It supplies no meeting time. The reply is invented. ' +
+    firstSpace +
+    ' ' +
+    prediction.question,
   events: [{ actor: 'prompt', verb: 'asks', target: 'model', payload: prompt }],
   frame: empty,
   metrics: [{ name: 'Questions', value: 1, unit: 'prompts' }],
@@ -86,7 +94,7 @@ const copy = {
   first: {
     heading: 'Where does the space go?',
     explanation:
-      'The model starts with your prompt, “What time?” The decoding rule picks one token containing both the space and “At”. The server adds it to the prompt, giving “What time? At”.',
+      'Read across row 1. The model scores possible next tokens. The decoding rule picks one ID for a space plus “At”. The server appends it to the input. Row 2 now starts with “What time? At”.',
   },
   second: {
     heading: 'Read the longer input',
@@ -174,12 +182,12 @@ const outcomes = {
   end: {
     heading: 'How does the app know?',
     explanation:
-      'The fourth prediction is a special end token, shown as END. The server stops and sends a completion event to the app. Only the first three tokens add text to the reply.',
+      'Row 4 selects an end-of-sequence (EOS) token, shown as END. The server stops and sends a completion event to the app. Only the first three tokens add text to the reply.',
     transcript:
       'With “' +
       prompt +
       pieces.join('') +
-      '” as input, the fourth prediction is END. The server confirms completion. The app keeps “At noon.”',
+      '” as input, the fourth prediction is the end-of-sequence token (END). The server confirms completion. The app keeps “At noon.”',
     events: [
       { actor: 'model', verb: 'signals an end to', target: 'server', payload: endToken },
       { actor: 'server', verb: 'confirms completion to', target: 'app', payload: 'Complete' },
@@ -234,7 +242,7 @@ export function insight(key: string, { outcome, recovery }: Frame) {
     case 'first':
       return [
         'The next input',
-        'The prompt and the reply so far form the prefix. That’s what the model reads next. The small mark on the “At” tile stands for the space.',
+        'The prompt and reply so far form the prefix. The model uses that prefix for its next prediction. The tokenizer turns the chosen ID back into text for display.',
       ]
     case 'second':
       return [
@@ -296,7 +304,7 @@ export const lesson = {
   scene: 'reply-stream',
   assumptions: [
     'This toy model uses three text tokens, “ At”, “ noon” and “.”. Each space belongs to the word that follows it. The app hides the first space when it displays the reply. Other tokenizers can split the same text differently. The blue prompt tile can contain more than one token.',
-    'The original run has room for five new tokens. It uses three text tokens and one end token. The shorter run allows only two new tokens. Neither limit includes the prompt.',
+    'The original run has room for eight new tokens. It uses three text tokens and one end token. The shorter run allows only two new tokens. Neither limit includes the prompt.',
     'The counters cover generated text tokens and delivered text events only. We show the special end token and final status separately. In the interrupted run we show only the predictions observed before the connection dropped.',
     'Recover compares three possible histories of the same dropped stream. The simulation allows room for another sentence. It saves the status and completed reply under request ID R7. Each lookup checks R7 over a new connection. A retry creates a separate request, R8.',
   ],
@@ -362,7 +370,7 @@ export const guide = {
   revisit: 'stream',
   retry: 'Replay the first message',
   bridge:
-    'L06 separates the time spent reading the prompt from the time spent generating the reply.',
+    'Here the server held two tokens before sending text. What decides the wait if it sends each token immediately?',
   score: 'Explains why punctuation is insufficient and how to confirm the final result.',
   notes: {
     title: 'Which count do you need?',
@@ -373,5 +381,73 @@ export const guide = {
       'A lost connection can leave the server finished, still generating or cancelled. Unknown describes what the app knows. This example saves results under request ID R7. Real services may require a response ID or offer no lookup at all. In that case keep the text marked as interrupted and offer a fresh request.',
     ],
     references: ['Hugging Face · Text generation', 'OpenAI · Streaming API responses'],
+  },
+}
+
+export const introductions: Record<string, string> = {
+  first: 'Read row 1 across, then follow its chosen token to the input in row 2.',
+  second: 'The prefix grows by one token. The server still holds both pieces.',
+  stream: 'Two text tokens reach the app in one event. The model makes no new choice.',
+  third: 'Compare the next prediction with what the app has actually received.',
+  finish: 'Compare the server’s stopping reason with the text on screen.',
+  recover: 'Replay the disconnect. Check request R7.',
+  check: 'Try a different request. The log shows two messages with hidden contents.',
+}
+
+export const readings = {
+  predict: {
+    title: 'What is the app starting with?',
+    paragraphs: [
+      'Read the blue question and the first yellow tile separately. “What time?” asks for a time but gives no evidence about one. The example traces a possible string.',
+      'Picture the service, the network and the app. Think about which of them could already have the rest of the reply.',
+    ],
+  },
+  first: {
+    title: 'Which kind of decoding happens here?',
+    paragraphs: [
+      'A generation rule selects one token ID using the scores. The tokenizer’s decoder renders that ID as text. The small mark on the tile shows the space before “At”.',
+      'The model works with IDs. The server can continue producing them even while the app has an empty screen.',
+    ],
+  },
+  second: {
+    title: 'What if the first choice had been “Around”?',
+    paragraphs: [
+      'The second row would start from “What time? Around”. Its scores could change because the last position has a different input. Some choices might still be plausible in both rows.',
+      'This loop is autoregressive generation. Each selected ID becomes part of the input for the next step. The server can reuse work for the unchanged part.',
+    ],
+  },
+  stream: {
+    title: 'What does grouping cost the reader?',
+    paragraphs: [
+      'If the server sends “ At” immediately, the reader gets a preview sooner. Here the server waits for “ noon”. Both pieces travel in one message, saving a send.',
+      'The event count depends on delivery policy. A stream can also include a status update with no text. Measure when the app actually displays something.',
+    ],
+  },
+  third: {
+    title: 'What can punctuation prove?',
+    paragraphs: [
+      'A full stop may end one sentence while a second sentence is still coming. A two-token limit could also leave the app with words and no punctuation.',
+      'Render the text as a preview. Wait for the service to report how generation ended before treating a structured result as final.',
+    ],
+  },
+  finish: {
+    title: 'Which part of the reply is missing?',
+    paragraphs: [
+      'With END, three text tokens and one stopping token give four choices. The two text events display the reply. A separate status confirms completion.',
+      'With the two-token limit, the server confirms the cap stopped generation. With Disconnect, the app loses evidence about how generation ended. Two identical previews can need different handling.',
+    ],
+  },
+  recover: {
+    title: 'Why check R7 before starting R8?',
+    paragraphs: [
+      'A lookup asks about the original work. It can recover a stored reply or tell the app to keep waiting. A second lookup still concerns R7.',
+      'A retry requests new work. It could cost another call and produce a different reply. If a service has no lookup, keep the interruption visible and let the user decide whether to try again.',
+    ],
+  },
+  check: {
+    title: 'What does the log actually show?',
+    paragraphs: [
+      'Treat each box as a message with an unopened envelope. Identify which quantity the log counts. What evidence would you need to connect that count to model output?',
+    ],
   },
 }

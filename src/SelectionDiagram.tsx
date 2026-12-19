@@ -1,5 +1,15 @@
 import { useRef } from 'react'
-import { ceilingMs, compare, high, low, price, prompt, seconds, trials } from '../fixtures/L07'
+import {
+  extraQueueMs,
+  ceilingMs,
+  compare,
+  high,
+  low,
+  price,
+  prompt,
+  seconds,
+  trials,
+} from '../fixtures/L07'
 import { Label, Model, Packet, Paint } from './Artwork'
 import type { Scene } from './state'
 
@@ -470,7 +480,7 @@ function Check({ small, reduced }: Layout) {
       <Label
         x={0}
         y={small ? 35 : 49}
-        text={`${trials} cases per model`}
+        text={`${trials} cases each · Add ${seconds(extraQueueMs)}`}
         size={small ? 20 : 23}
         fill="var(--sky)"
       />

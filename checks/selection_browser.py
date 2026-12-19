@@ -224,7 +224,7 @@ def exercise(browser, url):
     expect(loc('dialog')).not_to_contain_text('€0.')
     press('Escape')
     button('Reveal reasoning').click()
-    expect(loc('.guide [role=status]')).to_contain_text('€4 ÷ 96 ≈ €0.0417')
+    expect(loc('.guide [role=status]')).to_contain_text('1.5 s + 0.6 s = 2.1 s')
     assert state()['L07']['attempts'] == 0
     for i, answer in enumerate(fixture['check']['answers']):
         loc('.option').nth(i).click()
@@ -244,7 +244,7 @@ def exercise(browser, url):
     expect(loc('dialog')).to_contain_text('L07 · Complete')
     expect(button('C01 · What the model sees (preview)')).to_be_visible()
     finished = state()
-    assert finished['L07']['attempts'] == 3 and finished['L07']['correct']
+    assert finished['L07']['attempts'] == 4 and not finished['L07']['correct'] and finished['L07']['assisted'] == 4
     assert finished['L07']['selfScore'] == 3 and finished['L06']['attempts'] == 0
     press('Escape')
     button('Replay').click()
@@ -256,7 +256,7 @@ def exercise(browser, url):
     press('Control+k')
     loc('input[type=search]').fill('cost per success')
     loc('dialog .item').filter(has_text='L07').click()
-    expect(loc('.guide h2')).to_have_text('Who clears the higher floor?')
+    expect(loc('.guide h2')).to_have_text('Who still qualifies after the delay?')
     button('Predict').click()
     button('Practice').click()
     button('L07 · Quick check').click()
@@ -264,7 +264,7 @@ def exercise(browser, url):
     loc('.progress').click()
     button('Reset progress').click()
     button('Cancel').click()
-    assert state()['L07']['attempts'] == 3
+    assert state()['L07']['attempts'] == 4
     button('Reset progress').click()
     button('Clear progress').click()
     expect(loc('h1')).to_have_text('What does a model learn?')

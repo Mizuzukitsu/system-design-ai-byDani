@@ -13,14 +13,14 @@ import {
 import { complete, initial, parse, restore, route, updateRecord, visit } from './state.ts'
 
 test('both bank tokens keep their lookup and position signal when the clue changes', () => {
-  const [river, loan] = clues.map((clue) => trace(clue, 2, false))
-  assert.deepEqual(river.selected, loan.selected)
+  const [river, savings] = clues.map((clue) => trace(clue, 2, false))
+  assert.deepEqual(river.selected, savings.selected)
   assert.equal(river.selected.id, 17)
   assert.deepEqual(river.selected.embedding, [2, 2])
   assert.deepEqual(river.selected.offset, [0, 2])
   assert.deepEqual(river.selected.value, [2, 4])
   assert.deepEqual(river.output, [5, 2])
-  assert.deepEqual(loan.output, [1, 6])
+  assert.deepEqual(savings.output, [1, 6])
 })
 
 test('only the prefix contributes and adding a later word cannot change earlier outputs', () => {
@@ -40,15 +40,15 @@ test('only the prefix contributes and adding a later word cannot change earlier 
     }
   }
   assert.deepEqual(trace('river', 3).output, [4, 3])
-  assert.deepEqual(trace('loan', 3).output, [2, 5])
+  assert.deepEqual(trace('savings', 3).output, [2, 5])
   for (const invalid of [-1, 0, 1.5, 4, NaN]) assert.throws(() => trace('river', invalid))
-  assert.throws(() => trace('loan', 3, false))
+  assert.throws(() => trace('savings', 3, false))
 })
 
 test('only revealed words appear in the word-by-word transcripts', () => {
   for (const [i, variant] of lesson.variants.entries()) {
-    const mask = variant.steps[4]
-    const check = variant.steps[5]
+    const mask = variant.steps[keys.indexOf('mask')]
+    const check = variant.steps.at(-1)!
     assert.equal(check.metrics[1].value, i + 1)
     assert.deepEqual(
       check.events.map((event) => event.payload),
@@ -66,7 +66,16 @@ test('only revealed words appear in the word-by-word transcripts', () => {
 test('links restore each word in Mask and Check without changing the earlier scenes', () => {
   const base = lesson.variants[0]
   assert.equal(base.id, '1')
-  assert.deepEqual(keys, ['predict', 'embed', 'position', 'attend', 'mask', 'check'])
+  assert.deepEqual(keys, [
+    'predict',
+    'embed',
+    'position',
+    'match',
+    'attend',
+    'score',
+    'mask',
+    'check',
+  ])
   assert.deepEqual(lesson.variants.map((v) => Number(v.id)).sort(), positions)
   for (const variant of lesson.variants) {
     for (const [i, step] of variant.steps.entries()) {

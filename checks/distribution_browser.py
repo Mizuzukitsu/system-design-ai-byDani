@@ -174,6 +174,8 @@ def exercise(browser, url):
     button('Transcript').click()
     expect(loc('dialog')).to_contain_text('0.807')
     loc('dialog .distributionControls button').first.click()
+    expect(loc('dialog')).to_be_visible()
+    p.keyboard.press('Escape')
     comparison(.5)
     button('Back').click()
     expect(button('Greedy')).to_have_attribute('aria-pressed','true')
@@ -197,7 +199,7 @@ def exercise(browser, url):
     expect(button('Transcript')).to_be_focused()
     capture('check')
     button('Reveal reasoning').click()
-    expect(loc('.guide [role=status]')).to_contain_text('0.90')
+    expect(loc('.guide [role=status]')).to_contain_text('0.60')
     assert state()['L04']['attempts'] == 0
     for i in [0, 2, 1]:
         loc('.option').nth(i).click()
@@ -217,7 +219,7 @@ def exercise(browser, url):
     expect(loc('dialog')).to_contain_text('L04 · Complete')
     expect(button('L05 · From tokens to a reply')).to_be_visible()
     finished = state()
-    assert finished['L04']['attempts'] == 3 and finished['L04']['correct'] and finished['L04']['selfScore'] == 3
+    assert finished['L04']['attempts'] == 3 and not finished['L04']['correct'] and finished['L04']['assisted'] == 3 and finished['L04']['selfScore'] == 3
     assert finished['L03']['attempts'] == 0 and finished['L03']['selfScore'] is None
     press('Escape')
     for _ in range(2):

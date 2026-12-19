@@ -11,7 +11,7 @@ You are implementing a visual course for students and working engineers. Open [t
 5. [Skills](skills/README.md), [implementation plan](IMPLEMENTATION_PLAN.md) and [acceptance tests](ACCEPTANCE_CRITERIA.md) define the work and evidence required.
 6. Read [the documentation audit](AUDIT.md) to distinguish completed checks from the future website review.
 
-## First implementation task
+## Initial build reference
 
 Inspect the existing repository, commands, dependencies and contribution rules. Preserve a working stack. On an empty project use TypeScript, semantic HTML, reusable components and SVG. React with Vite is a reasonable default. Keep lesson data independent of the renderer. Use the [example fixture](fixtures/C04.json) and [schema](fixtures/lesson.schema.json). Start the real course at L01. During implementation build C04 as the first fully testable lesson and compare it to the study. The standalone study deliberately opens at its decision step.
 
@@ -19,10 +19,18 @@ Before expanding the course, demonstrate one denial, one successful read, replay
 
 ## How to teach each lesson
 
+Assume a working engineer who has used APIs, databases and queues and may be new to machine learning. Start with a familiar decision. Explain the new mechanism without requiring prior knowledge of model internals or linear algebra.
+
 - Open with one clear goal in plain language. Tell learners what they will be able to explain, predict or decide. Set up a concrete example and invite a prediction without giving away the answer.
 - Follow the example through each stage. Explain what happens, how it works and why it happens now. Point to the change in the diagram and show how the result leads to the next step. When comparing two runs, identify what changed, what stayed fixed and why the outcome differs.
 - Build on earlier concepts by using them in the current example. Briefly explain the relevant idea where it matters. Avoid lesson numbers, titles and reminders such as “as you learned earlier” in explanations, transcripts and notes. Keep prerequisite links available through navigation.
 - Review the lesson from a first-time learner’s perspective. Can they state the goal after the opening and explain each change and its cause without reopening another lesson? Revise any step that leaves them guessing.
+
+### Connect the vocabulary and the request
+
+- Define each new term at first use, expand abbreviations and add a searchable glossary entry. When a word has several uses, name the actor, its input and its output. For example, a tokenizer decodes IDs into text while a generation rule chooses an ID from scores.
+- Trace one concrete value across the handoff. Distinguish trained parameters from per-request calculations. Explain which inputs are simulated, where a new example starts and which assumptions changed. Keep one short cue by the diagram on phones.
+- At each transition ask what the next actor receives, what it can infer, what it still cannot know and what a working engineer could measure to investigate an error.
 
 ### Explain the visual at every step
 
@@ -33,6 +41,13 @@ Use [L07’s guide and worked examples](fixtures/L07.ts) as the standard for dep
 - When a control changes, update the explanation with the diagram. Show how far the result is from the requirement and what happens exactly at the boundary. In L07, A’s score stays at 88 correct replies out of 100. Raising the minimum from 88 to 89 makes A one reply short.
 - Give each step an expandable question in the guide and transcript. Go deeper with a worked comparison, a plausible misconception or a counterexample that changes the decision. For example, why can a user wait six seconds when the 95th percentile is under two seconds? Keep the main explanation understandable with the question closed. On prediction and check steps, give reading help without revealing the answer.
 - Review the expanded explanations on desktop and narrow screens, with keyboard and reduced motion. Check that the diagram, arithmetic and transcript still agree after changing a control, and that opening an explanation never records an attempt.
+
+### Verify independent recall
+
+- Before a learner answers, inspect the diagram, labels, counters, accessible description, transcript, hints and restored variants. Give equivalent unsolved evidence in each view. Keep the worked result out of the check until an attempt or a deliberate reveal.
+- Change a meaningful input for the check. Ask for the cause as well as the result. A reveal alone never counts as an attempt. Distinguish helped attempts from independent success across replay, navigation and reload. Offer a fresh problem after help and keep self-assessment separate.
+- End each section with its curriculum exit question and an unfamiliar scenario that joins earlier concepts. Let the learner explain it without the diagram before showing a worked answer and scoring criteria. Offer a changed scenario on a later visit through Practice.
+- Re-test the whole path on desktop and a narrow screen, including keyboard, reduced motion and blocked storage. Report the scope of technical checks separately from observed learner comprehension and delayed recall.
 
 ## Implementation rules
 

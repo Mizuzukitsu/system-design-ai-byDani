@@ -56,9 +56,9 @@ const first = [
     status: 'Mechanism',
     heading: 'One message goes in',
     explanation:
-      'The model sees “Call me Jo.” It uses learned numbers called weights to score possible next pieces of text. One possible reply is “Okay, Jo!”',
+      'Follow the arrow from A. The text the app sends is the prompt. A large language model (LLM) uses learned numbers called weights to score possible next pieces of text. Here it replies “Okay, Jo!”',
     transcript:
-      'A sends “Call me Jo.” The model replies “Okay, Jo!” using its existing weights. B is still empty.',
+      'A sends the prompt “Call me Jo.” A large language model (LLM) uses learned numbers called weights to score continuations. Training adjusts them using examples. Answering with them is inference. The model replies “Okay, Jo!” B is still empty.',
     events: [event('a', 'sends', 'model', promptA), event('model', 'replies', 'a', answerA)],
     metrics: counts(1, 0),
   },
@@ -67,13 +67,15 @@ const first = [
     status: 'Mechanism',
     heading: 'A fresh chat starts',
     explanation:
-      'The app sends only “What’s my nickname?” in B. The model has no clue which name you chose. Our example reply is “I don’t know.”',
+      'Follow B’s arrow. A stays on screen, but the app sends only “What’s my nickname?” With no name in this request, the model has no evidence for Jo. Here it replies “I don’t know.”',
     transcript:
       'A still shows “Call me Jo.” Only “What’s my nickname?” enters the model from B. It replies “I don’t know.” No name arrived with B.',
     events: [sendB, event('model', 'replies', 'b', withoutName)],
     metrics: counts(2, 0),
   },
 ]
+export const checkQuestion =
+  'You changed your nickname from Jo to Sam. A fresh chat still replies “It’s Jo.” What would you check first, and why?'
 function variant(on: boolean) {
   const reply = on ? withName : withoutName
   const metrics = counts(2, Number(on))
@@ -95,7 +97,7 @@ function variant(on: boolean) {
         status: 'Experiment',
         heading: 'Change one input',
         explanation: on
-          ? 'This time the app has saved Jo in your profile. It copies that fact into B alongside your question. The model can now answer “It’s Jo.”'
+          ? 'Follow the arrow from the profile to B. The app copies “Nickname = Jo” into the prompt before sending it. That gives the same model evidence to answer “It’s Jo.”'
           : 'The app leaves out the saved name. B contains only your question again. The model has no evidence for “Jo”.',
         transcript: result + ' This replaces B in the example. A stays the same.',
         events: [
@@ -120,12 +122,13 @@ function variant(on: boolean) {
       {
         key: 'check',
         status: 'Quick check',
-        heading: 'What does “Jo” prove?',
-        explanation:
-          'Imagine that the second chat gets your name right. What can you conclude from the reply alone?',
-        transcript: result + ' Consider another run in which the reply is “Jo”.',
-        events: [event('b', 'reviews', 'model', reply)],
-        metrics,
+        heading: 'Why did Jo reappear?',
+        explanation: checkQuestion,
+        transcript:
+          checkQuestion +
+          ' You can see the reply. The outgoing request and model history are hidden.',
+        events: [event('model', 'replies', 'b', withName)],
+        metrics: [{ name: 'Replies shown', value: 1, unit: 'reply' }],
       },
     ],
   }
@@ -134,7 +137,7 @@ export const lesson = {
   id: 'L01',
   section: 'LLM',
   title: 'What does a model learn?',
-  objective: 'Follow a nickname through two chats with the same language model.',
+  objective: 'Can a new chat use a nickname from another request? Trace what the app sends.',
   prerequisites: [],
   sources: ['LM', 'GEN'],
   scene: 'frozen-weights',
@@ -145,25 +148,25 @@ export const lesson = {
   ],
   variants: [variant(true), variant(false)],
   check: {
-    question: 'Does a correct answer in B prove the weights changed?',
+    question: checkQuestion,
     answers: [
       {
-        label: 'Yes, the model learned my name.',
+        label: 'Retrain the model to erase Jo.',
         correct: false,
         feedback:
-          'Recognition feels like learning, but B can include a saved name. Compare the inputs before assuming a training update.',
+          'That assumes the name came from training. An old message or cached profile could supply Jo even to a newly trained model.',
       },
       {
-        label: 'No, I’d inspect the input to B.',
+        label: 'Inspect the prompt for a stale name.',
         correct: true,
         feedback:
-          'A saved profile or a repeated message can supply Jo. Even a lucky guess can be right. Look at what the app sent to B.',
+          'The reply alone cannot prove a weight change. Compare the current profile with the exact input the app assembled. An old message, a stale profile or even a guess could explain Jo.',
       },
       {
-        label: 'No, it proves the app saved Jo.',
+        label: 'The reply proves the profile still says Jo.',
         correct: false,
         feedback:
-          'A profile would explain the reply, but so could a repeated prompt or a guess. Check B for the source of the name.',
+          'An old name could come from chat history even after a successful profile edit. Compare the stored value with what actually reached the model.',
       },
     ],
   },
@@ -182,7 +185,8 @@ export const guide = {
   goalSteps: ['first', 'second', 'profile'],
   revisit: 'profile',
   retry: 'Revisit the profile',
-  bridge: 'Next in L02, see how the text in each message becomes numbers the model can process.',
+  bridge:
+    'You traced what the app sent. How does that exact text become numbers the model can use?',
   score: 'Explains the choice and where the name enters B.',
   notes: {
     title: 'What is a large language model?',
@@ -191,5 +195,57 @@ export const guide = {
       'Imagine a training example that ends with “Good morning, Jo.” If the model gave “morning” a low score after “Good”, training can adjust weights to make that continuation more likely. A chat request in this lesson skips that update.',
     ],
     references: ['Google · Large language models', 'Hugging Face · Text generation'],
+  },
+}
+
+export const introductions: Record<string, string> = {
+  first: 'The prompt is the text the app sends. The model replies using its learned numbers.',
+  second: 'Check B’s input. A message on screen can be missing from a new request.',
+  profile: 'Compare the input to B with and without the saved nickname.',
+  compare: 'Count how many names reach B in each run. The same model answers both.',
+  check: 'A new chat uses an old nickname. The request details are hidden.',
+}
+
+export const readings = {
+  predict: {
+    title: 'What counts as a separate request?',
+    paragraphs: [
+      'Imagine two browser tabs. The same person uses both, and both call the same service. Draw a box around each outgoing message. Which details are inside each box?',
+      'Keep what you can see on the screen separate from what the service receives.',
+    ],
+  },
+  first: {
+    title: 'How did the model learn to predict?',
+    paragraphs: [
+      'Suppose a training example reads “Good morning”. The training system shows the model “Good” and checks the probability it gave “morning”. A low probability for the observed continuation gives a larger error.',
+      'A training update nudges many weights to reduce that error across examples. During this chat the lock stays closed. Scoring a reply uses the current numbers.',
+    ],
+  },
+  second: {
+    title: 'What if the reply happened to be right?',
+    paragraphs: [
+      'A model might guess Jo. Try the identical question with a user who chose Sam. The input gives the model no way to tell these users apart.',
+      'A single match cannot tell you where a personal detail came from. Check which facts entered the prompt.',
+    ],
+  },
+  profile: {
+    title: 'Does turning this off delete Jo?',
+    paragraphs: [
+      'The switch changes what the app sends. The saved row still exists. With the switch off, the profile arrow disappears and the count in B falls from one name to zero.',
+      'To test deletion, check the stored record and the inputs assembled after deletion. Old chat history could still contain the name.',
+    ],
+  },
+  compare: {
+    title: 'Why are there still two requests?',
+    paragraphs: [
+      'Each row is a separate run of A followed by B. You replace the second request when you flip the switch. Replay shows the same run again.',
+      'The model and question stay fixed. Only the extra fact changes. For an editable preference, update the profile and fetch its current value when needed.',
+    ],
+  },
+  check: {
+    title: 'Which facts can I take for granted?',
+    paragraphs: [
+      'You know what the person asked to change and what appeared on screen. List the evidence you would need to distinguish two explanations for that reply.',
+    ],
   },
 }
