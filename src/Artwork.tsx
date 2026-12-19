@@ -230,18 +230,23 @@ export function Tokenizer() {
 }
 
 const packetColors = ['#ffb04e', '#8fc877', '#c8a9eb']
+const packetDuration = 0.85
+const packetInterval = 0.9
+export function packetArrival(order: number) {
+  return order * packetInterval + packetDuration
+}
 export function Packet({ path, color, order }: { path: string; color: number; order: number }) {
-  const begin = order * 0.9 + 's'
+  const begin = order * packetInterval + 's'
   return (
     <g opacity="0" aria-hidden="true">
       <circle r="7" stroke="var(--ink)" strokeWidth="2" fill={packetColors[color]} />
-      <animateMotion begin={begin} dur=".85s" path={path} fill="freeze" />
+      <animateMotion begin={begin} dur={packetDuration + 's'} path={path} fill="freeze" />
       <animate
         attributeName="opacity"
         values="0;1;1;0"
         keyTimes="0;0.05;0.95;1"
         begin={begin}
-        dur=".85s"
+        dur={packetDuration + 's'}
       />
     </g>
   )
@@ -253,14 +258,16 @@ export function Label({
   text,
   fill = 'var(--neutral)',
   size = 17,
+  padding = 16,
 }: {
   x: number
   y: number
   text: string
   fill?: string
   size?: number
+  padding?: number
 }) {
-  const width = Math.ceil(text.length * size * 0.61) + 32
+  const width = Math.ceil(text.length * size * 0.61) + padding * 2
   return (
     <g transform={`translate(${x} ${y})`} data-label="">
       <rect x={-width / 2 + 1} y="-15" width={width} height="35" rx="17.5" fill={ink} />

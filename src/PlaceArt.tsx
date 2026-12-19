@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 const diamond = 'M-82 -5L-10 -41Q0 -46 10 -41L82 -5Q92 0 82 5L10 41Q0 46 -10 41L-82 5Q-92 0 -82 -5Z'
-function Island({ face, side, children }: { face: string; side: string; children: ReactNode }) {
+export function Island({ face, side, children }: { face: string; side: string; children: ReactNode }) {
   return (
     <g
       stroke="#27221f"

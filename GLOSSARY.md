@@ -21,6 +21,10 @@ Show short definitions where a term first matters. Link the unit ID to the worke
 | Sampling | Drawing a token according to its probability. A less likely token can still win. | L04 |
 | Temperature | A setting that controls how much score differences matter. Lower values favour the leading token. Higher values spread the chances more evenly. | L04 |
 | Autoregressive generation | Choosing the next token, adding it to the sequence and repeating. | L05 |
+| Prefix | The input so far, including the prompt and the tokens already chosen for the reply. | L05 |
+| End-of-sequence token (EOS) | A special token that tells the generator to stop. It can be left out of the displayed text. | L05 |
+| Output limit | A cap on how many new tokens a model can generate for one request. | L05 |
+| Stream event | One message sent while a response is in progress or when it ends. It can carry text or status information. | L05, A09 |
 | Prefill and decode | Processing the starting prompt, then generating the continuation. | L06 |
 | KV cache | Stored key and value vectors from earlier positions that can save repeated attention work. | L06 |
 | Time to first token (TTFT) | Time from request to first relevant output token. Name the measurement point, such as the first visible text at the client. | L06 |

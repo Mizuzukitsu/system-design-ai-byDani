@@ -3,6 +3,7 @@ import { lesson as profileLesson } from '../fixtures/L01'
 import { examples } from '../fixtures/L02'
 import { insight, positions } from '../fixtures/L03'
 import { calculations, distribution, insight as decodingInsight } from '../fixtures/L04'
+import { insight as replyInsight } from '../fixtures/L05'
 import { Icon } from './Icons'
 import type { Show } from './Course'
 import type { Scene } from './state'
@@ -279,9 +280,12 @@ export function PositionPicker({ scene, go }: Pick<Nav, 'scene' | 'go'>) {
 }
 function ConceptDetails({ scene: { step, variant } }: Nav) {
   const decoding = 'settings' in variant
-  const [title, body] = decoding
-    ? decodingInsight(step.key, distribution(variant.settings.temperature))
-    : insight(step.key, variant.id)
+  const [title, body] =
+    'frame' in step
+      ? replyInsight(step.key, step.frame)
+      : decoding
+        ? decodingInsight(step.key, distribution(variant.settings.temperature))
+        : insight(step.key, variant.id)
   const math = decoding && calculations[step.key]
   return (
     <>
@@ -329,7 +333,7 @@ export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolea
             <p>{step.explanation}</p>
             <Predict scene={scene} />
           </>
-        ) : scene.id === 'L03' || scene.id === 'L04' ? (
+        ) : scene.id === 'L03' || scene.id === 'L04' || scene.id === 'L05' ? (
           <ConceptDetails {...props} />
         ) : scene.id === 'L02' ? (
           <TokenDetails {...props} />

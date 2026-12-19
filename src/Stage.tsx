@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AttentionDiagram } from './AttentionDiagram'
 import { DistributionControls, DistributionDiagram } from './DistributionDiagram'
+import { ReplyControls, ReplyDiagram } from './ReplyDiagram'
 import { TokenDiagram } from './TokenDiagram'
 import type { Scene } from './state'
 import { Model, Paint, Packet, Profile, Tray } from './Artwork'
@@ -76,6 +77,8 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
   const tokens = id === 'L02'
   const attention = id === 'L03'
   const decoding = 'settings' in variant
+  const reply = 'frame' in step
+  const recovering = reply && step.key === 'recover'
   const mask = attention && step.key === 'mask'
   const reading = mask || (attention && step.key === 'check')
   const word = Number(variant.id)
@@ -91,6 +94,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
     L02: ['keyboard', 'doc', 'grid'],
     L03: ['grid', 'target', 'lock'],
     L04: ['settings', 'target', 'grid'],
+    L05: ['grid', 'chat'],
   } as const
   const small = useMedia('(max-width: 560px)')
   const svg = useRef<SVGSVGElement>(null)
@@ -99,9 +103,13 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
   useLayoutEffect(() => setReplay(0), [step])
   const scene = [id, step.key, variant.id].join(':')
   const compact =
-    decoding || tokens || (attention ? step.key !== 'attend' && !(mask && vectors) : index < 3)
+    decoding ||
+    reply ||
+    tokens ||
+    (attention ? step.key !== 'attend' && !(mask && vectors) : index < 3)
   const wordView = reading && !(mask && vectors)
-  const portraitHeight = decoding ? 426 : wordView ? 360 : compact ? 460 : 540
+  const portraitHeight =
+    recovering || wordView ? 360 : decoding || reply ? 426 : compact ? 460 : 540
   const run = () => setReplay((n) => n + 1)
   // Rewind after the reveal delays have been applied to the new SVG elements.
   useLayoutEffect(() => {
@@ -168,16 +176,22 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
           )}
         </div>
       </div>
-      <div className={wordView ? 'drawing reading' : compact ? 'drawing short' : 'drawing'}>
+      <div
+        className={
+          wordView || recovering ? 'drawing reading' : compact ? 'drawing short' : 'drawing'
+        }
+      >
         <svg
           key={attention ? step.key : scene}
           ref={svg}
-          role={id === 'L01' || decoding ? 'img' : 'group'}
+          role={id === 'L01' || decoding || reply ? 'img' : 'group'}
           aria-labelledby="picture-title"
           aria-describedby="description"
           viewBox={small ? '0 0 370 ' + portraitHeight : '0 0 760 490'}
         >
-          {decoding ? (
+          {reply ? (
+            <ReplyDiagram step={step} small={small} reduced={reduced} />
+          ) : decoding ? (
             <DistributionDiagram
               step={step}
               settings={variant.settings}
@@ -215,6 +229,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
         </svg>
       </div>
       {decoding && <DistributionControls scene={current} go={go} />}
+      {reply && <ReplyControls scene={current} go={go} replay={run} />}
       {reading && (
         <div className="wordControls" role="group" aria-label="Read word by word">
           <button
@@ -238,7 +253,9 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
         <strong className="sequence">{sequence(current)}</strong>
       )}
       <figcaption>
-        {decoding ? (
+        {recovering ? (
+          <span className="spaceKey">Simulation</span>
+        ) : decoding || (reply && ['predict', 'check'].includes(step.key)) ? (
           <span className="spaceKey">Toy model</span>
         ) : mask ? (
           <button
@@ -268,7 +285,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
             </svg>
             Selected
           </span>
-        ) : tokens ? (
+        ) : tokens || reply ? (
           <span className="spaceKey">
             <svg aria-hidden="true" width="17" height="14" viewBox="0 0 17 14">
               <path d="M2 5V11H15V5" stroke="currentColor" fill="none" strokeWidth="2" />
