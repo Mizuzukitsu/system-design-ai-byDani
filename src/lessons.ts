@@ -4,8 +4,9 @@ import * as L03 from '../fixtures/L03.ts'
 import * as L04 from '../fixtures/L04.ts'
 import * as L05 from '../fixtures/L05.ts'
 import * as L06 from '../fixtures/L06.ts'
+import * as L07 from '../fixtures/L07.ts'
 
-export const lessons = { L01, L02, L03, L04, L05, L06 }
+export const lessons = { L01, L02, L03, L04, L05, L06, L07 }
 export type LessonId = keyof typeof lessons
 export type Variant = (typeof lessons)[LessonId]['lesson']['variants'][number]
 

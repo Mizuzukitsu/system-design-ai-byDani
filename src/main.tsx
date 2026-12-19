@@ -5,9 +5,11 @@ import { Stage, useMedia } from './Stage'
 import { DistributionControls } from './DistributionDiagram'
 import { ReplyControls } from './ReplyDiagram'
 import { TimingControls } from './TimingDiagram'
+import { FloorControls } from './SelectionDiagram'
 import { introductions } from '../fixtures/L04'
 import { introduction as timingIntroduction } from '../fixtures/L06'
-import { Guide, Timeline, Controls, PositionPicker } from './Guide'
+import { introductions as selectionIntroductions } from '../fixtures/L07'
+import { Guide, Timeline, Controls, PositionPicker, SelectionReading } from './Guide'
 import { Icon } from './Icons'
 import {
   complete,
@@ -99,7 +101,7 @@ function App() {
   const transcriptStart =
     reading ||
     (id === 'L05' && current.step.key === 'recover') ||
-    (current.step.key === 'check' && (id === 'L04' || id === 'L05' || id === 'L06'))
+    (current.step.key === 'check' && ['L04', 'L05', 'L06', 'L07'].includes(id))
       ? index
       : 0
   const progress = p.records[id]
@@ -131,6 +133,14 @@ function App() {
   // Each reading exercise starts at its first word. Explicit deep links keep the selected word.
   function go(i: number, selection = id === 'L03' && i !== index ? undefined : variant.id) {
     navigate(id, i, selection)
+  }
+  // Keep the transcript and slider focused. A continuous drag gets one history entry.
+  function changeFloor(value: number, replace: boolean) {
+    const next = route(id, index, String(value))
+    if (next === hash) return
+    if (replace) history.replaceState(null, '', next)
+    else history.pushState(null, '', next)
+    setHash(next)
   }
   function open(unit: Unit) {
     if (isLesson(unit.id)) {
@@ -321,6 +331,7 @@ function App() {
               {id === 'L04' && 'Toy model · Each place name is one token.'}
               {id === 'L05' && 'Toy model · Simulated stream.'}
               {id === 'L06' && 'Simulated times from Send to visible text.'}
+              {id === 'L07' && 'Simulated calendar questions, prices and timings.'}
             </p>
             {variant.steps.slice(transcriptStart, index + 1).map((s, i) => (
               <section key={s.key}>
@@ -334,6 +345,10 @@ function App() {
             {id === 'L04' && <DistributionControls scene={current} go={go} />}
             {id === 'L05' && <ReplyControls scene={current} go={go} />}
             {id === 'L06' && <TimingControls scene={current} go={go} />}
+            {id === 'L07' && current.step.key === 'choose' && (
+              <FloorControls value={Number(variant.id)} onChange={changeFloor} />
+            )}
+            {id === 'L07' && <SelectionReading stepKey={current.step.key} />}
             {reading && (
               <>
                 <h3>Select a word</h3>
@@ -486,10 +501,18 @@ function App() {
                 ? (introductions[current.step.key] ?? lesson.objective)
                 : id === 'L06'
                   ? (timingIntroduction(current.step.key, variant.id) ?? lesson.objective)
-                  : lesson.objective}
+                  : id === 'L07'
+                    ? (selectionIntroductions[current.step.key] ?? lesson.objective)
+                    : lesson.objective}
             </div>
           </div>
-          <Stage scene={current} go={go} reduced={reduced} onText={() => display('Transcript')} />
+          <Stage
+            scene={current}
+            go={go}
+            reduced={reduced}
+            onText={() => display('Transcript')}
+            onFloorChange={changeFloor}
+          />
           <Timeline {...nav} viewed={progress.viewed} />
         </article>
         <Guide
