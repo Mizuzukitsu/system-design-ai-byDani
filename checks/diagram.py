@@ -1,4 +1,4 @@
-"""Geometry and replay checks shared by the L04 and L05 browser suites."""
+"""Geometry and replay checks shared by the diagram browser suites."""
 from http.server import SimpleHTTPRequestHandler
 
 

@@ -1227,6 +1227,7 @@ dialog .tree {
   display: none;
 }
 .distributionControls,
+.timingControls,
 .replyControls {
   width: 100%;
   justify-content: center;
@@ -1234,8 +1235,31 @@ dialog .tree {
   padding: 0 6px;
 }
 .distributionControls button,
+.timingControls button,
 .replyControls button {
   flex: 0 1 124px;
+}
+/* Keep the time scale stable when reply controls appear below the drawing. */
+@media (min-width: 961px) {
+  .stage[data-scene='request-timing'] {
+    container-type: inline-size;
+  }
+  [data-scene='request-timing'] .drawing,
+  [data-scene='request-timing'] .drawing > svg {
+    min-height: min(62cqw, 650px);
+  }
+  [data-scene='request-timing'] .drawing > svg {
+    max-height: min(62cqw, 650px);
+  }
+}
+@media (max-width: 359px) {
+  .sheet:has([data-scene='request-timing']) .track b {
+    width: 26px;
+    height: 26px;
+  }
+  [data-scene='request-timing'] .metric {
+    padding-inline: 5px;
+  }
 }
 .replyControls button {
   font-size: clamp(12px, 3.45vw, 14px);
@@ -1267,12 +1291,12 @@ dialog .tree {
   padding-right: 4px;
 }
 @media (min-width: 961px) {
-  .sheet:has(.distributionControls, .replyControls) {
+  .sheet:has(.distributionControls, .replyControls, [data-scene='request-timing']) {
     grid-template-rows: auto minmax(500px, 1fr) auto;
   }
 }
 @media (max-width: 560px) {
-  :is([data-scene='token-distribution'], [data-scene='reply-stream']) .drawing.short {
+  :is([data-scene='token-distribution'], [data-scene='reply-stream'], [data-scene='request-timing']) .drawing.short {
     aspect-ratio: 370/426;
     margin-top: 5px;
   }
@@ -1282,7 +1306,7 @@ dialog .tree {
     font-size: 12px;
     padding-right: 0;
   }
-  :is([data-scene='token-distribution'], [data-scene='reply-stream']) .spaceKey {
+  :is([data-scene='token-distribution'], [data-scene='reply-stream'], [data-scene='request-timing']) .spaceKey {
     font-size: 12px;
   }
 }

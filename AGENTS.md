@@ -17,6 +17,13 @@ Inspect the existing repository, commands, dependencies and contribution rules. 
 
 Before expanding the course, demonstrate one denial, one successful read, replay, keyboard navigation, a narrow layout, a dark layout, reduced motion and a check with a hidden answer. Save evidence. Fix visual or factual problems at component level before making more scenes.
 
+## How to teach each lesson
+
+- Open with one clear goal in plain language. Tell learners what they will be able to explain, predict or decide. Set up a concrete example and invite a prediction without giving away the answer.
+- Follow the example through each stage. Explain what happens, how it works and why it happens now. Point to the change in the diagram and show how the result leads to the next step. When comparing two runs, identify what changed, what stayed fixed and why the outcome differs.
+- Build on earlier concepts by using them in the current example. Briefly explain the relevant idea where it matters. Avoid lesson numbers, titles and reminders such as “as you learned earlier” in explanations, transcripts and notes. Keep prerequisite links available through navigation.
+- Review the lesson from a first-time learner’s perspective. Can they state the goal after the opening and explain each change and its cause without reopening another lesson? Revise any step that leaves them guessing.
+
 ## Implementation rules
 
 - Keep the six section names, order and stable IDs. Derive search, notes and progress from one catalogue. Practice and its sidebar entry open the same case records.

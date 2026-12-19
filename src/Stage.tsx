@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AttentionDiagram } from './AttentionDiagram'
 import { DistributionControls, DistributionDiagram } from './DistributionDiagram'
 import { ReplyControls, ReplyDiagram } from './ReplyDiagram'
+import { TimingControls, TimingDiagram } from './TimingDiagram'
 import { TokenDiagram } from './TokenDiagram'
-import type { Scene } from './state'
+import { metricValue, type Scene } from './state'
 import { Model, Paint, Packet, Profile, Tray } from './Artwork'
 import { Icon } from './Icons'
 import { answerA, promptA, promptB, withName, withoutName } from '../fixtures/L01'
@@ -78,6 +79,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
   const attention = id === 'L03'
   const decoding = 'settings' in variant
   const reply = 'frame' in step
+  const timing = 'timing' in variant
   const recovering = reply && step.key === 'recover'
   const mask = attention && step.key === 'mask'
   const reading = mask || (attention && step.key === 'check')
@@ -95,6 +97,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
     L03: ['grid', 'target', 'lock'],
     L04: ['settings', 'target', 'grid'],
     L05: ['grid', 'chat'],
+    L06: ['clock', 'clock'],
   } as const
   const small = useMedia('(max-width: 560px)')
   const svg = useRef<SVGSVGElement>(null)
@@ -103,13 +106,14 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
   useLayoutEffect(() => setReplay(0), [step])
   const scene = [id, step.key, variant.id].join(':')
   const compact =
+    timing ||
     decoding ||
     reply ||
     tokens ||
     (attention ? step.key !== 'attend' && !(mask && vectors) : index < 3)
   const wordView = reading && !(mask && vectors)
   const portraitHeight =
-    recovering || wordView ? 360 : decoding || reply ? 426 : compact ? 460 : 540
+    recovering || wordView ? 360 : decoding || reply || timing ? 426 : compact ? 460 : 540
   const run = () => setReplay((n) => n + 1)
   // Rewind after the reveal delays have been applied to the new SVG elements.
   useLayoutEffect(() => {
@@ -147,12 +151,14 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
           {step.metrics.slice(0, id === 'L01' && index < 2 ? 2 : 3).map((m, i) => (
             <div className="metric" key={m.name}>
               <span>
-                <Icon name={metricIcons[id][i]} size={13} />
+                <Icon
+                  name={timing && m.unit !== 'ms' && m.unit !== 's' ? 'grid' : metricIcons[id][i]}
+                  size={13}
+                />
                 {m.name}
               </span>
               <strong>
-                {m.value}
-                {m.unit === 'percent' && '%'}
+                {metricValue(m)}
                 {id === 'L01' && !i && <small> / 2</small>}
               </strong>
             </div>
@@ -184,12 +190,20 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
         <svg
           key={attention ? step.key : scene}
           ref={svg}
-          role={id === 'L01' || decoding || reply ? 'img' : 'group'}
+          role={id === 'L01' || decoding || reply || timing ? 'img' : 'group'}
           aria-labelledby="picture-title"
           aria-describedby="description"
           viewBox={small ? '0 0 370 ' + portraitHeight : '0 0 760 490'}
         >
-          {reply ? (
+          {timing ? (
+            <TimingDiagram
+              step={step}
+              timing={variant.timing}
+              selectionId={variant.id}
+              small={small}
+              reduced={reduced}
+            />
+          ) : reply ? (
             <ReplyDiagram step={step} small={small} reduced={reduced} />
           ) : decoding ? (
             <DistributionDiagram
@@ -230,6 +244,7 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
       </div>
       {decoding && <DistributionControls scene={current} go={go} />}
       {reply && <ReplyControls scene={current} go={go} replay={run} />}
+      {timing && <TimingControls scene={current} go={go} replay={run} />}
       {reading && (
         <div className="wordControls" role="group" aria-label="Read word by word">
           <button
@@ -253,7 +268,9 @@ export function Stage({ scene: current, go, reduced, onText }: Props) {
         <strong className="sequence">{sequence(current)}</strong>
       )}
       <figcaption>
-        {recovering ? (
+        {timing && ['queue', 'prefill', 'decode', 'reply'].includes(step.key) ? (
+          <span className="spaceKey">Slowed replay</span>
+        ) : recovering || timing ? (
           <span className="spaceKey">Simulation</span>
         ) : decoding || (reply && ['predict', 'check'].includes(step.key)) ? (
           <span className="spaceKey">Toy model</span>

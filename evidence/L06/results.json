@@ -1,0 +1,115 @@
+{
+  "build": "index-TfksuGgx.js",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "font": "JetBrains Mono",
+  "fixture": "L06 request-timing v3",
+  "route": "#/learn/L06/predict",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "viewports": [
+    [
+      1363,
+      936
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      680
+    ]
+  ],
+  "layouts": 648,
+  "browser": "Chromium 159.0.8154.6",
+  "geometry": {
+    ".sheet": {
+      "x": 243.484375,
+      "y": 54,
+      "width": 813.46875,
+      "height": 871
+    },
+    ".stage": {
+      "x": 257.484375,
+      "y": 154.375,
+      "width": 785.46875,
+      "height": 656.625
+    },
+    ".timeline": {
+      "x": 257.484375,
+      "y": 821,
+      "width": 785.46875,
+      "height": 90
+    },
+    ".guide": {
+      "x": 1067.953125,
+      "y": 54,
+      "width": 284.046875,
+      "height": 699
+    },
+    ".objectives": {
+      "x": 1067.953125,
+      "y": 764,
+      "width": 284.046875,
+      "height": 161
+    }
+  },
+  "paused": {
+    "waitMs": 1050,
+    "timeSeconds": 0.36666399240493774,
+    "position": 95.77217864990234
+  },
+  "desktop": {
+    "cpuSlowdown": 4,
+    "durationMs": 1201,
+    "longAnimationFramesMs": []
+  },
+  "firstMarkerX": {
+    "1363": [
+      559,
+      559
+    ],
+    "1440": [
+      590,
+      590
+    ],
+    "1024": [
+      291,
+      291
+    ],
+    "768": [
+      296,
+      296
+    ],
+    "390": [
+      144,
+      144
+    ],
+    "320": [
+      119,
+      119
+    ]
+  },
+  "phone": {
+    "cpuSlowdown": 4,
+    "durationMs": 1201,
+    "longAnimationFramesMs": [
+      113
+    ]
+  },
+  "result": "Passed browser assertions in checks/timing_browser.py"
+}

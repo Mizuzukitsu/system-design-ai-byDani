@@ -4,6 +4,7 @@ import { examples } from '../fixtures/L02'
 import { insight, positions } from '../fixtures/L03'
 import { calculations, distribution, insight as decodingInsight } from '../fixtures/L04'
 import { insight as replyInsight } from '../fixtures/L05'
+import { decision, diagnosis, insight as timingInsight } from '../fixtures/L06'
 import { Icon } from './Icons'
 import type { Show } from './Course'
 import type { Scene } from './state'
@@ -30,14 +31,19 @@ export function Controls({ scene, go, show }: Nav) {
 }
 
 function Predict({ scene }: Pick<Nav, 'scene'>) {
-  const { prediction } = scene.data
+  const choosing = scene.id === 'L06' && scene.step.key === 'batch'
+  const prediction = choosing
+    ? decision
+    : scene.step.key === 'compare'
+      ? diagnosis
+      : scene.data.prediction
   const [pick, set] = useState<number>()
   return (
     <>
       <div className="idea">
         <Icon name="bulb" size={20} />
         <div>
-          <b>Make a prediction</b>
+          <b>{choosing ? 'Choose a policy' : 'Make a prediction'}</b>
           {prediction.question}
         </div>
       </div>
@@ -114,7 +120,13 @@ function Check({
             onClick={() =>
               go(
                 keys.indexOf(guide.revisit),
-                scene.id === 'L03' ? '2' : scene.id === 'L04' ? 'sample' : undefined,
+                scene.id === 'L03'
+                  ? '2'
+                  : scene.id === 'L04'
+                    ? 'sample'
+                    : scene.id === 'L06'
+                      ? scene.variant.id.split('_')[0]
+                      : undefined,
               )
             }
           >
@@ -281,11 +293,13 @@ export function PositionPicker({ scene, go }: Pick<Nav, 'scene' | 'go'>) {
 function ConceptDetails({ scene: { step, variant } }: Nav) {
   const decoding = 'settings' in variant
   const [title, body] =
-    'frame' in step
-      ? replyInsight(step.key, step.frame)
-      : decoding
-        ? decodingInsight(step.key, distribution(variant.settings.temperature))
-        : insight(step.key, variant.id)
+    'timing' in variant
+      ? timingInsight(step.key, variant.id)
+      : 'frame' in step
+        ? replyInsight(step.key, step.frame)
+        : decoding
+          ? decodingInsight(step.key, distribution(variant.settings.temperature))
+          : insight(step.key, variant.id)
   const math = decoding && calculations[step.key]
   return (
     <>
@@ -328,12 +342,16 @@ export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolea
         <h2 id="guide-title">{step.heading}</h2>
         {step.key === 'check' ? (
           <Check key={scene.variant.id} {...props} />
-        ) : step.key === 'predict' ? (
+        ) : step.key === 'predict' ||
+          step.key === 'batch' ||
+          (scene.id === 'L06' &&
+            step.key === 'compare' &&
+            scene.variant.id.startsWith('original')) ? (
           <>
             <p>{step.explanation}</p>
-            <Predict scene={scene} />
+            <Predict key={step.key} scene={scene} />
           </>
-        ) : scene.id === 'L03' || scene.id === 'L04' || scene.id === 'L05' ? (
+        ) : scene.id === 'L03' || scene.id === 'L04' || scene.id === 'L05' || scene.id === 'L06' ? (
           <ConceptDetails {...props} />
         ) : scene.id === 'L02' ? (
           <TokenDetails {...props} />

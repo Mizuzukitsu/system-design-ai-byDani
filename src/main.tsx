@@ -4,11 +4,14 @@ import { Header, Tree, Explore, units, type Panel, type Unit } from './Course'
 import { Stage, useMedia } from './Stage'
 import { DistributionControls } from './DistributionDiagram'
 import { ReplyControls } from './ReplyDiagram'
+import { TimingControls } from './TimingDiagram'
 import { introductions } from '../fixtures/L04'
+import { introduction as timingIntroduction } from '../fixtures/L06'
 import { Guide, Timeline, Controls, PositionPicker } from './Guide'
 import { Icon } from './Icons'
 import {
   complete,
+  metricValue,
   initial,
   parse,
   restore,
@@ -96,7 +99,7 @@ function App() {
   const transcriptStart =
     reading ||
     (id === 'L05' && current.step.key === 'recover') ||
-    (current.step.key === 'check' && (id === 'L04' || id === 'L05'))
+    (current.step.key === 'check' && (id === 'L04' || id === 'L05' || id === 'L06'))
       ? index
       : 0
   const progress = p.records[id]
@@ -317,6 +320,7 @@ function App() {
               {id === 'L03' && 'Teaching example · Each word is one token.'}
               {id === 'L04' && 'Toy model · Each place name is one token.'}
               {id === 'L05' && 'Toy model · Simulated stream.'}
+              {id === 'L06' && 'Simulated times from Send to visible text.'}
             </p>
             {variant.steps.slice(transcriptStart, index + 1).map((s, i) => (
               <section key={s.key}>
@@ -324,15 +328,12 @@ function App() {
                   {transcriptStart + i + 1}. {s.heading}
                 </h3>
                 {s.transcript}
-                <p>
-                  {s.metrics
-                    .map((m) => m.name + ' ' + m.value + (m.unit === 'percent' ? '%' : ''))
-                    .join(' · ')}
-                </p>
+                <p>{s.metrics.map((m) => m.name + ' ' + metricValue(m)).join(' · ')}</p>
               </section>
             ))}
             {id === 'L04' && <DistributionControls scene={current} go={go} />}
             {id === 'L05' && <ReplyControls scene={current} go={go} />}
+            {id === 'L06' && <TimingControls scene={current} go={go} />}
             {reading && (
               <>
                 <h3>Select a word</h3>
@@ -372,7 +373,9 @@ function App() {
                 key={key}
                 onClick={() => open(units.find((u) => u.id === key)!)}
               >
-                Review prerequisite · {key}
+                {'relatedTopic' in guide.notes
+                  ? guide.notes.relatedTopic
+                  : 'Review prerequisite · ' + key}
               </button>
             ))}
             <h3>What this example assumes</h3>
@@ -481,7 +484,9 @@ function App() {
             <div>
               {id === 'L04'
                 ? (introductions[current.step.key] ?? lesson.objective)
-                : lesson.objective}
+                : id === 'L06'
+                  ? (timingIntroduction(current.step.key, variant.id) ?? lesson.objective)
+                  : lesson.objective}
             </div>
           </div>
           <Stage scene={current} go={go} reduced={reduced} onText={() => display('Transcript')} />
