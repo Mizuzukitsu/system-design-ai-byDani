@@ -1384,3 +1384,95 @@ dialog .tree {
     min-width: 134px;
   }
 }
+
+/* The model scores stay put while the learner moves the quality floor. */
+.floorControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(94%, 490px);
+  gap: 14px;
+  margin: 4px auto 10px;
+}
+.floorControls label {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-weight: 750;
+  font-size: 13px;
+}
+.floorControls button {
+  min-height: 44px;
+  min-width: 56px;
+}
+.floorControls input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 36px;
+  cursor: pointer;
+  accent-color: #704b95;
+  touch-action: pan-y;
+}
+.floorControls input:focus-visible {
+  outline-offset: -1px;
+  border-radius: 6px;
+}
+[data-theme='dark'] .floorControls input {
+  accent-color: #d3b1fa;
+}
+@media (min-width: 800px) {
+  .sheet:has([data-scene='model-selection']) {
+    grid-template-rows: auto minmax(560px, 1fr) auto;
+  }
+}
+@media (min-width: 961px) {
+  /* The guide can wrap to an extra line while the slider is being dragged. */
+  .sheet:has([data-scene='model-selection']) {
+    align-self: start;
+    min-height: calc(100dvh - 65px);
+  }
+}
+@media (min-width: 961px) and (min-height: 850px) {
+  .sheet:has([data-scene='model-selection']) {
+    position: sticky;
+    top: 54px;
+  }
+}
+.diagramReading {
+  border-block: 1px solid var(--edge);
+  color: var(--read);
+  margin: 3px 0 8px;
+}
+.diagramReading summary {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--ink);
+  font-size: max(13px, calc(var(--reading) - 1px));
+  line-height: 1.45;
+}
+.diagramReading p {
+  margin: 0 0 14px;
+}
+.diagramReading[open] summary {
+  margin-bottom: 10px;
+}
+@media (max-width: 560px) {
+  [data-scene='model-selection'] .drawing.short {
+    aspect-ratio: 370/426;
+    margin-top: 5px;
+  }
+  .floorControls {
+    gap: 8px;
+  }
+  .floorControls label {
+    font-size: 12px;
+  }
+  .floorControls button {
+    min-width: 45px;
+    padding-inline: 5px;
+  }
+  [data-scene='model-selection'] .spaceKey {
+    font-size: 12px;
+  }
+}

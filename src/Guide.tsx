@@ -5,6 +5,7 @@ import { insight, positions } from '../fixtures/L03'
 import { calculations, distribution, insight as decodingInsight } from '../fixtures/L04'
 import { insight as replyInsight } from '../fixtures/L05'
 import { decision, diagnosis, insight as timingInsight } from '../fixtures/L06'
+import { insight as selectionInsight, readings } from '../fixtures/L07'
 import { Icon } from './Icons'
 import type { Show } from './Course'
 import type { Scene } from './state'
@@ -49,7 +50,7 @@ function Predict({ scene }: Pick<Nav, 'scene'>) {
       </div>
       {prediction.choices.map(({ label }, i) => (
         <button className="option" aria-pressed={pick === i} key={label} onClick={() => set(i)}>
-          <span>{i ? 'B' : 'A'}</span>
+          <span>{scene.id === 'L07' ? i + 1 : i ? 'B' : 'A'}</span>
           {label}
         </button>
       ))}
@@ -96,7 +97,7 @@ function Check({
             attempt(answer.correct)
           }}
         >
-          <span>{'ABC'[i]}</span>
+          <span>{scene.id === 'L07' ? i + 1 : 'ABC'[i]}</span>
           {answer.label}
         </button>
       ))}
@@ -290,16 +291,33 @@ export function PositionPicker({ scene, go }: Pick<Nav, 'scene' | 'go'>) {
     </div>
   )
 }
+export function SelectionReading({ stepKey }: { stepKey: string }) {
+  const { title, paragraphs } = readings[stepKey]
+  return (
+    <details key={stepKey} className="diagramReading">
+      <summary>
+        <Icon name="right" size={14} />
+        {title}
+      </summary>
+      {paragraphs.map((text) => (
+        <p key={text}>{text}</p>
+      ))}
+    </details>
+  )
+}
+
 function ConceptDetails({ scene: { step, variant } }: Nav) {
   const decoding = 'settings' in variant
   const [title, body] =
-    'timing' in variant
-      ? timingInsight(step.key, variant.id)
-      : 'frame' in step
-        ? replyInsight(step.key, step.frame)
-        : decoding
-          ? decodingInsight(step.key, distribution(variant.settings.temperature))
-          : insight(step.key, variant.id)
+    'floorPercent' in variant
+      ? selectionInsight(step.key, variant.floorPercent)
+      : 'timing' in variant
+        ? timingInsight(step.key, variant.id)
+        : 'frame' in step
+          ? replyInsight(step.key, step.frame)
+          : decoding
+            ? decodingInsight(step.key, distribution(variant.settings.temperature))
+            : insight(step.key, variant.id)
   const math = decoding && calculations[step.key]
   return (
     <>
@@ -351,13 +369,14 @@ export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolea
             <p>{step.explanation}</p>
             <Predict key={step.key} scene={scene} />
           </>
-        ) : scene.id === 'L03' || scene.id === 'L04' || scene.id === 'L05' || scene.id === 'L06' ? (
-          <ConceptDetails {...props} />
         ) : scene.id === 'L02' ? (
           <TokenDetails {...props} />
-        ) : (
+        ) : scene.id === 'L01' ? (
           <ProfileDetails {...props} />
+        ) : (
+          <ConceptDetails {...props} />
         )}
+        {scene.id === 'L07' && <SelectionReading stepKey={step.key} />}
         <div className="bottom">
           <button className="link notes" onClick={() => show('Lesson notes')}>
             <Icon name="info" />

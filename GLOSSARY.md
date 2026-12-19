@@ -32,6 +32,8 @@ Show short definitions where a term first matters. Link the unit ID to the worke
 | Batching | Processing several requests together so they can share computation resources. Waiting for a group to fill can delay the first reply. | L06 |
 | Throughput | Work completed per unit of time across a system, such as replies per second on one server. | L06, A12 |
 | p95 and p99 | Latency thresholds at or below which roughly 95% and 99% of observations fall in a specified sample. | L07 |
+| Quality floor | The minimum acceptable result on a defined test, such as the percentage of replies that give the correct meeting time. | L07 |
+| Cost per success | Total spend on all attempts divided by the number of useful results. With no successes the ratio is undefined. | L07 |
 
 [Model references](SOURCES.md#model-mechanics)
 

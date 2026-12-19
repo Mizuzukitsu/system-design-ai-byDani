@@ -139,6 +139,7 @@ const aliases: Record<string, string> = {
   L05: 'autoregressive decoding end of sequence EOS stop token output limit streaming chunks interrupted connection disconnect unknown status recovery lookup retry cancelled',
   C07: 'context window',
   L06: 'ttft time to first token latency prefill decoding key-value cache inter-token delay tokens per second',
+  L07: 'model selection cost per success cost per correct answer success rate quality threshold latency budget p95 routing escalation',
   A08: 'idempotency',
   A03: 'mcp',
   R01: 'rag retrieval augmented generation',

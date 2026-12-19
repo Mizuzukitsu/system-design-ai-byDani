@@ -24,6 +24,16 @@ Before expanding the course, demonstrate one denial, one successful read, replay
 - Build on earlier concepts by using them in the current example. Briefly explain the relevant idea where it matters. Avoid lesson numbers, titles and reminders such as “as you learned earlier” in explanations, transcripts and notes. Keep prerequisite links available through navigation.
 - Review the lesson from a first-time learner’s perspective. Can they state the goal after the opening and explain each change and its cause without reopening another lesson? Revise any step that leaves them guessing.
 
+### Explain the visual at every step
+
+Use [L07’s guide and worked examples](fixtures/L07.ts) as the standard for depth. See the [annotated comparison](evidence/L07/boundary.png) and the [expanded cost explanation](evidence/L07/extra-cost.png).
+
+- Tell learners where to look first. Name the relevant arrow, row, dot, boundary or gap and explain what it represents in the example. Connect what they see to the mechanism, its cause and the decision it supports. Keep this explanation visible in the main guide.
+- Keep the numbers and calculations alongside the visual. Trace each input back to the example, explain why it counts, show the arithmetic with units and interpret the result in plain language. For a ratio, explain what belongs in the numerator and denominator. Say what the result leaves uncertain.
+- When a control changes, update the explanation with the diagram. Show how far the result is from the requirement and what happens exactly at the boundary. In L07, A’s score stays at 88 correct replies out of 100. Raising the minimum from 88 to 89 makes A one reply short.
+- Give each step an expandable question in the guide and transcript. Go deeper with a worked comparison, a plausible misconception or a counterexample that changes the decision. For example, why can a user wait six seconds when the 95th percentile is under two seconds? Keep the main explanation understandable with the question closed. On prediction and check steps, give reading help without revealing the answer.
+- Review the expanded explanations on desktop and narrow screens, with keyboard and reduced motion. Check that the diagram, arithmetic and transcript still agree after changing a control, and that opening an explanation never records an attempt.
+
 ## Implementation rules
 
 - Keep the six section names, order and stable IDs. Derive search, notes and progress from one catalogue. Practice and its sidebar entry open the same case records.

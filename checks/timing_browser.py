@@ -275,7 +275,7 @@ def exercise(browser, url):
     press('Escape')
     button('Review lesson').click()
     expect(loc('dialog')).to_contain_text('L06 · Complete')
-    expect(button('L07 · Choosing a model (preview)')).to_be_visible()
+    expect(button('L07 · Choosing a model')).to_be_visible()
     finished = state()
     assert finished['L06']['attempts'] == 3 and finished['L06']['correct']
     assert finished['L06']['selfScore'] == 3 and finished['L05']['attempts'] == 0
