@@ -39,12 +39,12 @@ Start with one prediction. By the end, explain why a fast response can still be 
 
 ### 02. Context Engineering
 
-Build the exact information a model will use. Trace what changes between two calls.
+A model predicts the next token using what it learned during training and the information available now. That information is its context. The same question can have a different answer when the app supplies different evidence. Learn to choose and label the inputs, fetch missing facts with permission and preserve the right details as conversations grow.
 
 | Unit | Direct prerequisites | What the learner can do |
 |---|---|---|
-| [C01 · What the model sees](lessons/02-context/C01.md) | L02 L05 | Build one request from a transcript, instructions, tool descriptions and evidence. Keep private state outside it. |
-| [C02 · System prompts and messages](lessons/02-context/C02.md) | C01 | Distinguish trusted instructions from a user's request and untrusted text inside a calendar note. |
+| [C01 · How context shapes a reply](lessons/02-context/C01.md) | L02 L05 | Explain how context shapes a reply. Build a request from instructions, messages, evidence and a tool description while keeping secrets private. |
+| [C02 · System prompts and messages](lessons/02-context/C02.md) | C01 | A system prompt gives the model instructions, while a user message states the task. Both are part of its context. Explain why a request to share a private guest list has different authority when it appears in a calendar note. |
 | [C03 · What a tool call means](lessons/02-context/C03.md) | C02 | Design a small typed tool. Distinguish schema validation, business rules and permission checks. |
 | [C04 · Who runs the tool?](lessons/02-context/C04.md) | C02 C03 | Follow two model turns and one calendar read. Pair the returned observation with its call ID. |
 | [C05 · Preload or retrieve?](lessons/02-context/C05.md) | C04 | Choose between including a short policy up front and loading changing details on demand. |

@@ -1,5 +1,6 @@
 import {
   batches,
+  challenge,
   selection,
   fullReply,
   shortReply,
@@ -75,7 +76,7 @@ function StopwatchScene({ small, reduced, check }: Layout & { check: boolean }) 
         x={0}
         y={small ? 36 : 44}
         size={small ? 19 : 23}
-        text={check ? 'First run' : questionText}
+        text={check ? 'New reply' : questionText}
         fill="var(--sky)"
       />
       {!check && (
@@ -120,20 +121,20 @@ function StopwatchScene({ small, reduced, check }: Layout & { check: boolean }) 
               {i ? (check ? 'Last token' : 'First token') : check ? 'First token' : 'Send'}
             </text>
             <text data-label="" x={cx} textAnchor={i ? 'end' : 'start'} y="34">
-              {i ? (check ? '? s' : '“At”') : check ? seconds(baseline.firstMs) : '0 s'}
+              {i ? (check ? '? s' : '“At”') : check ? seconds(challenge.firstMs) : '0 s'}
             </text>
           </g>
         ))}
         <Label
           x={0}
           y={0}
-          text={check ? baseline.tokensPerSecond + ' tokens/s' : 'How long?'}
+          text={check ? challenge.tokensPerSecond + ' tokens/s' : 'How long?'}
           size={small ? 16 : 20}
           fill={check ? 'var(--mint)' : 'var(--violet)'}
         />
         <text data-label="" y={small ? 79 : 85}>
           {check
-            ? baseline.outputTokens + ' tokens in total'
+            ? challenge.outputTokens + ' tokens in total'
             : 'Chat + question · ' + original.inputTokens + ' tokens'}
         </text>
       </g>
@@ -248,7 +249,7 @@ function Work({ phase, small, reduced }: Layout & { phase: string }) {
   const result = queue
     ? 'No text yet'
     : cache
-      ? original.inputTokens + ' pairs'
+      ? original.inputTokens + ' positions'
       : decode
         ? fullReply.slice(0, 2).join('').trim()
         : fullReply[0].trim()
@@ -445,9 +446,9 @@ function Trace({ phase, short, small, reduced }: Layout & { phase: string; short
     : phase === 'prefill'
       ? 'Reading the chat'
       : phase === 'cache'
-        ? '1 key + 1 value per position'
+        ? 'Keys and values across layers'
         : decode
-          ? `${original.inputTokens} saved + 1 new = ${original.inputTokens + 1} pairs`
+          ? `${original.inputTokens} saved + 1 new = ${original.inputTokens + 1} positions`
           : `${t.intervals} × ${t.gapMs} ms = ${seconds(t.remainingMs)} after “At”`
   return (
     <>

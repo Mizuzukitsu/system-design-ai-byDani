@@ -147,12 +147,12 @@ test('direct links reproduce every step and the check leaves the calculation hid
         assert.ok(actors.includes(actor) && actors.includes(target))
     }
     const check = steps.at(-1)!
-    assert.doesNotMatch(JSON.stringify(check), /1\.8 s|20 gaps|1\.2 s/)
-    assert.match(check.transcript, /0\.8 s.*21 visible tokens.*20 tokens\/s/)
+    assert.doesNotMatch(JSON.stringify(check), /1\.3 s|10 gaps|1\.2 s/)
+    assert.match(check.transcript, /0\.8 s.*11 visible tokens.*20 tokens\/s/)
   }
   assert.deepEqual(
     lesson.check.answers.filter((a) => a.correct).map((a) => a.label),
-    ['1.8 s'],
+    ['1.3 s'],
   )
   assert.equal(new Set(lesson.check.answers.map((a) => a.feedback)).size, 3)
   for (const invalid of [

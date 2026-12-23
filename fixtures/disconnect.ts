@@ -9,7 +9,7 @@ type Scenario = (typeof scenarios)[number]['id']
 export type Recovery = Scenario | 'saved' | 'waiting' | 'longer' | 'stopped' | 'retry'
 
 const unknown =
-  'The stream broke after “At noon.” No final status arrived. The app keeps the text and shows Unknown because all three cases look the same from its side.'
+  'Now replay the disconnect case. The stream broke after “At noon.” No final status arrived. The app keeps the text and shows Unknown because all three cases look the same from its side.'
 const lookup =
   'This service saved the request under ID R7. Look it up over a new connection to see what happened.'
 const fallback =

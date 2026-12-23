@@ -1,0 +1,99 @@
+{
+  "build": "index-DHa25wwE.js",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "font": "JetBrains Mono",
+  "fixture": "L07 model-selection v2",
+  "route": "#/learn/L07/predict",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "viewports": [
+    [
+      1363,
+      936
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      680
+    ]
+  ],
+  "layouts": 204,
+  "motion": [
+    "normal",
+    "reduced"
+  ],
+  "inputs": [
+    "pointer",
+    "keyboard"
+  ],
+  "expandedGuides": 84,
+  "browser": "Chromium 159.0.8154.6",
+  "geometry": {
+    ".sheet": {
+      "x": 243.484375,
+      "y": 54,
+      "width": 813.46875,
+      "height": 871
+    },
+    ".stage": {
+      "x": 257.484375,
+      "y": 154.375,
+      "width": 785.46875,
+      "height": 656.625
+    },
+    ".timeline": {
+      "x": 257.484375,
+      "y": 821,
+      "width": 785.46875,
+      "height": 90
+    },
+    ".guide": {
+      "x": 1067.953125,
+      "y": 54,
+      "width": 284.046875,
+      "height": 721.375
+    },
+    ".objectives": {
+      "x": 1067.953125,
+      "y": 786.375,
+      "width": 284.046875,
+      "height": 161
+    }
+  },
+  "desktop": {
+    "cpuSlowdown": 4,
+    "durationMs": 1201,
+    "longAnimationFramesMs": []
+  },
+  "paused": {
+    "waitMs": 1050,
+    "timeSeconds": 0.30000001192092896,
+    "positions": [
+      84,
+      84
+    ]
+  },
+  "phone": {
+    "cpuSlowdown": 4,
+    "durationMs": 1201,
+    "longAnimationFramesMs": []
+  },
+  "result": "Passed browser assertions in checks/selection_browser.py"
+}

@@ -1,11 +1,13 @@
 import { useState } from 'react'
+import { Answers, type AnswerProps } from './Recall'
 import { lesson as profileLesson } from '../fixtures/L01'
 import { examples } from '../fixtures/L02'
-import { insight, positions } from '../fixtures/L03'
-import { calculations, distribution, insight as decodingInsight } from '../fixtures/L04'
+import { explainMask, insight, positions } from '../fixtures/L03'
+import { distribution, insight as decodingInsight } from '../fixtures/L04'
 import { insight as replyInsight } from '../fixtures/L05'
 import { decision, diagnosis, insight as timingInsight } from '../fixtures/L06'
-import { insight as selectionInsight, readings } from '../fixtures/L07'
+import { insight as selectionInsight } from '../fixtures/L07'
+import { assemble, insight as requestInsight } from '../fixtures/C01'
 import { Icon } from './Icons'
 import type { Show } from './Course'
 import type { Scene } from './state'
@@ -58,21 +60,9 @@ function Predict({ scene }: Pick<Nav, 'scene'>) {
     </>
   )
 }
-function Check({
-  scene,
-  go,
-  show,
-  attempt,
-}: {
-  scene: Scene
-  go: Nav['go']
-  show: Show
-  attempt: (correct: boolean) => void
-}) {
-  const [choice, pick] = useState<number>()
+type CheckProps = Nav & AnswerProps & { triedFresh: boolean }
+function Check({ scene, go, show, seen, respond, triedFresh }: CheckProps) {
   const { lesson, guide, keys } = scene.data
-  const answers = lesson.check.answers
-  const solution = answers.find((answer) => answer.correct)!
   const lastWord = String(positions.length)
   if (scene.id === 'L03' && scene.variant.id !== lastWord) {
     return (
@@ -86,54 +76,32 @@ function Check({
   }
   return (
     <>
-      <p>{lesson.check.question}</p>
-      {answers.map((answer, i) => (
+      <Answers problem={lesson.check} seen={seen} respond={respond}>
         <button
-          className="option"
-          key={i}
-          aria-pressed={i === choice}
-          onClick={() => {
-            pick(i)
-            attempt(answer.correct)
-          }}
+          className="link"
+          onClick={() =>
+            go(
+              keys.indexOf(guide.revisit),
+              scene.id === 'L03'
+                ? '2'
+                : scene.id === 'L04'
+                  ? 'sample'
+                  : scene.id === 'L06'
+                    ? scene.variant.id.split('_')[0]
+                    : undefined,
+            )
+          }
         >
-          <span>{scene.id === 'L07' ? i + 1 : 'ABC'[i]}</span>
-          {answer.label}
+          {guide.retry}
         </button>
-      ))}
-      {choice === undefined ? (
-        <button className="link" onClick={() => pick(-1)}>
-          Reveal reasoning
+      </Answers>
+      {seen && (
+        <button
+          className="link"
+          onClick={() => show({ kind: 'fresh', id: scene.id, title: 'Fresh problem' })}
+        >
+          {triedFresh ? 'Revisit the second problem' : 'Try a fresh problem'} <Icon name="arrow" />
         </button>
-      ) : (
-        <>
-          <p
-            className={choice < 0 ? '' : answers[choice].correct ? 'success' : 'caution'}
-            role="status"
-          >
-            <strong>
-              {choice < 0 ? 'Answer' : answers[choice].correct ? 'Correct' : 'Try again'} ·{' '}
-            </strong>
-            {(choice < 0 ? solution : answers[choice]).feedback}
-          </p>
-          <button
-            className="link"
-            onClick={() =>
-              go(
-                keys.indexOf(guide.revisit),
-                scene.id === 'L03'
-                  ? '2'
-                  : scene.id === 'L04'
-                    ? 'sample'
-                    : scene.id === 'L06'
-                      ? scene.variant.id.split('_')[0]
-                      : undefined,
-              )
-            }
-          >
-            {guide.retry}
-          </button>
-        </>
       )}
       <button className="link" onClick={() => show('Interview')}>
         Interview follow-up <Icon name="arrow" />
@@ -148,7 +116,7 @@ function ProfileDetails({ scene, go }: Nav) {
     null,
     [
       'Training and inference',
-      'Training adjusts weights using examples. Inference uses those weights to answer a request. Only inference happens here.',
+      'If “morning” scores too low after “Good” in a training example, training can adjust the weights. The lock shows inference. The model uses its weights to answer, with zero updates.',
     ],
     [
       'Missing evidence',
@@ -173,10 +141,10 @@ function ProfileDetails({ scene, go }: Nav) {
           className="switch"
           role="switch"
           aria-checked={on}
-          onClick={() => go(3, on ? 'off' : 'on')}
+          onClick={() => go(index, on ? 'off' : 'on')}
         >
           <i />
-          Saved profile <strong>{on ? 'On' : 'Off'}</strong>
+          Include saved nickname <strong>{on ? 'On' : 'Off'}</strong>
         </button>
       )}
       {index === 4 && (
@@ -225,7 +193,7 @@ function TokenDetails({ scene, go }: Nav) {
     ],
     decode: [
       'A space is part of the text',
-      'Here the decoder restores every character. Some real tokenizers change the text before they split it.',
+      'Here the tokenizer restores every character. Some real tokenizers change the text before they split it.',
     ],
     compare: primary
       ? [
@@ -291,14 +259,21 @@ export function PositionPicker({ scene, go }: Pick<Nav, 'scene' | 'go'>) {
     </div>
   )
 }
-export function SelectionReading({ stepKey }: { stepKey: string }) {
+export function StepReading({ scene }: { scene: Scene }) {
+  const stepKey = scene.step.key
+  const readings: Record<string, { title: string; paragraphs: string[] }> = scene.data.readings
   const { title, paragraphs } = readings[stepKey]
+  const math = scene.id === 'L04' && ['softmax', 'temperature'].includes(stepKey)
   return (
-    <details key={stepKey} className="diagramReading">
+    <details
+      key={scene.id + stepKey}
+      className={math ? 'diagramReading calculation' : 'diagramReading'}
+    >
       <summary>
         <Icon name="right" size={14} />
         {title}
       </summary>
+      {scene.id === 'L03' && stepKey === 'mask' && <p>{explainMask(Number(scene.variant.id))}</p>}
       {paragraphs.map((text) => (
         <p key={text}>{text}</p>
       ))}
@@ -309,16 +284,17 @@ export function SelectionReading({ stepKey }: { stepKey: string }) {
 function ConceptDetails({ scene: { step, variant } }: Nav) {
   const decoding = 'settings' in variant
   const [title, body] =
-    'floorPercent' in variant
-      ? selectionInsight(step.key, variant.floorPercent)
-      : 'timing' in variant
-        ? timingInsight(step.key, variant.id)
-        : 'frame' in step
-          ? replyInsight(step.key, step.frame)
-          : decoding
-            ? decodingInsight(step.key, distribution(variant.settings.temperature))
-            : insight(step.key, variant.id)
-  const math = decoding && calculations[step.key]
+    'selected' in variant
+      ? requestInsight(step.key, assemble(variant.selected))
+      : 'floorPercent' in variant
+        ? selectionInsight(step.key, variant.floorPercent)
+        : 'timing' in variant
+          ? timingInsight(step.key, variant.id)
+          : 'frame' in step
+            ? replyInsight(step.key, step.frame)
+            : decoding
+              ? decodingInsight(step.key, distribution(variant.settings.temperature))
+              : insight(step.key, variant.id)
   return (
     <>
       <p>{step.explanation}</p>
@@ -329,21 +305,10 @@ function ConceptDetails({ scene: { step, variant } }: Nav) {
           {body}
         </div>
       </div>
-      {math && (
-        <details key={step.key} className="calculation">
-          <summary>
-            <Icon name="right" size={14} />
-            Show the math
-          </summary>
-          {math.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-        </details>
-      )}
     </>
   )
 }
-export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolean) => void }) {
+export function Guide(props: CheckProps & { viewed: string[] }) {
   const { scene, viewed, show } = props
   const {
     step,
@@ -376,7 +341,7 @@ export function Guide(props: Nav & { viewed: string[]; attempt: (correct: boolea
         ) : (
           <ConceptDetails {...props} />
         )}
-        {scene.id === 'L07' && <SelectionReading stepKey={step.key} />}
+        <StepReading scene={scene} />
         <div className="bottom">
           <button className="link notes" onClick={() => show('Lesson notes')}>
             <Icon name="info" />

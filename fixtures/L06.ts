@@ -104,8 +104,11 @@ export function selection(run: string, short: boolean) {
   return short ? run + '_short' : run
 }
 export const secondMs = base.firstMs + base.gapMs
-const question = `The original reply has ${output} tokens. How long do you wait from Send until the last token appears? Assume even delivery and no extra delay.`
-const givens = `The first token appears at ${first}. The reply has ${output} visible tokens in total. After the first, tokens arrive at ${rate}.`
+export const challenge = measure({ ...original, outputTokens: 11 })
+const givens = `The first token appears at ${first}. The reply has ${challenge.outputTokens} visible tokens in total. After the first, tokens arrive at ${rate}.`
+const question =
+  givens +
+  ' How long from Send to the last visible token, and how many gaps did you count? Assume even delivery and no extra delay.'
 const inputMetric = (value: number) => ({ name: 'Input tokens', value, unit: 'tokens' })
 const firstMetric = (value: number) => ({ name: 'First token', value, unit: 'ms' })
 const outputMetric = (value: number) => ({ name: 'Reply tokens', value, unit: 'tokens' })
@@ -114,7 +117,7 @@ function describeStart(t: Timing) {
   return `${t.inputTokens} input tokens. Queue ${seconds(t.queueMs)}, prefill ${seconds(t.prefillMs)}. The app shows “At” at ${seconds(measure(t).firstMs)}.`
 }
 const objective = 'Find out what makes a reply slow to start or slow to finish.'
-const opening = `You share a chat about meeting at a café and ask “${questionText}” Follow the clock until “At” appears, then watch the reply grow one token at a time.`
+const opening = `You ask “${questionText}” This time the app includes the chat history and sends each token to the screen immediately. Start the clock at Send.`
 const predict = {
   key: 'predict',
   status: 'Prediction',
@@ -155,7 +158,7 @@ const prefill = {
   metrics: [elapsed(base.firstMs), outputMetric(1)],
 }
 const savedWork =
-  'During prefill the model saved a key and a value for each input token. Attention uses the keys to find relevant clues like “noon”. The values carry information from those positions.'
+  'Follow the arrow to the key-value (KV) cache. During prefill the server saves keys and values across attention layers for each position. The next query matches keys to decide how much information to take from each value.'
 const reuse =
   'Each token can only see itself and earlier tokens. Adding “At” leaves those saved pairs unchanged, so the model can reuse them. Storing them leaves less memory for other chats.'
 const cache = {
@@ -163,7 +166,7 @@ const cache = {
   status: 'Mechanism',
   heading: 'What did the model save?',
   explanation: savedWork,
-  transcript: `The clock stays at ${first}. “At” is on screen. ${savedWork} The key-value (KV) cache now holds ${base.inputTokens} pairs. ${reuse}`,
+  transcript: `The clock stays at ${first}. “At” is on screen. ${savedWork} The cache now covers ${base.inputTokens} positions. ${reuse}`,
   events: [
     {
       actor: 'model',
@@ -174,13 +177,13 @@ const cache = {
   ],
   metrics: [elapsed(base.firstMs), outputMetric(1)],
 }
-const nextPrediction = `The model takes “At” as its next input and saves its key and value. It uses the ${base.inputTokens} earlier pairs to look back at “Let’s meet at noon”. With that clue and “At”, it predicts “noon”. That’s one decoding step.`
+const nextPrediction = `The server feeds “At” back into the model. This decoding step adds one position to the cache. The model can use the ${base.inputTokens} earlier positions, including “Let’s meet at noon”, to score what comes next. The server picks “noon”.`
 const decode = {
   key: 'decode',
   status: 'Mechanism',
   heading: 'How does “At” become “At noon”?',
   explanation: nextPrediction,
-  transcript: `${nextPrediction} The cache now has ${base.inputTokens + 1} pairs. “At” appeared at ${first}. At ${rate}, one more token takes ${base.gapMs} ms. The app shows “At noon” at ${seconds(secondMs)}.`,
+  transcript: `${nextPrediction} The cache now covers ${base.inputTokens + 1} positions. “At” appeared at ${first}. At ${rate}, one more token takes ${base.gapMs} ms. The app shows “At noon” at ${seconds(secondMs)}.`,
   events: [
     {
       actor: 'cache',
@@ -329,9 +332,9 @@ const check = {
   status: 'Quick check',
   heading: 'When does the reply finish?',
   explanation: question,
-  transcript: givens + ' ' + question,
+  transcript: question,
   events: [{ actor: 'app', verb: 'supplies timings to', target: 'check', payload: givens }],
-  metrics: [firstMetric(base.firstMs), outputMetric(output)],
+  metrics: [firstMetric(base.firstMs), outputMetric(challenge.outputTokens)],
 }
 
 export function insight(key: string, id: string) {
@@ -344,7 +347,7 @@ export function insight(key: string, id: string) {
       ]
     case 'prefill':
       return [
-        'Time to first token',
+        'Time to first token (TTFT)',
         `The diamond marks when “At” appears. Add ${seconds(base.queueMs)} in the queue and ${seconds(base.prefillMs)} of prefill to get ${first} from Send. We ignore network and display time here.`,
       ]
     case 'cache':
@@ -394,7 +397,7 @@ export function introduction(key: string, id: string) {
           ? 'More chat history gives the model more input to process during prefill.'
           : 'The same chat waits longer because the server is busy.',
     batch: 'Compare your wait for “At” with how many replies the server finishes each second.',
-    check: 'Use the original run to time the whole reply, from Send to the last token.',
+    check: 'Time a new reply with fewer tokens. Keep the start time and delivery rate fixed.',
   }
   return steps[key]
 }
@@ -410,7 +413,7 @@ export const lesson = {
   assumptions: [
     'All times and counts are fictional. The prompt includes the chat history and question. There is no shared prefix cache. We ignore network, token selection and display overhead.',
     `The full reply has ${output} visible tokens and the short reply has ${shortReply.length}. “At” and “noon” each count as one token. A space belongs to the word that follows it. After the first token, the app shows one token at a time at a steady ${rate}. The clock stops at the last visible token. The app still needs a final status to confirm success.`,
-    'In this model each position can attend to itself and all earlier positions. The diagram groups the keys and values across layers into one pair per position. It counts positions, so it cannot tell you the size in bytes. Playback slows down individual stages. Read times from the labels.',
+    'In this model each position can attend to itself and all earlier positions. The diagram counts cached positions. Each position represents keys and values across attention layers. It counts positions, so it cannot tell you the size in bytes. Playback slows down individual stages. Read times from the labels.',
     `Compare uses separate sample timings for ${prompt} and ${longer.inputTokens} tokens. Batch compares two simulations with the same arrivals and enough requests to keep the server busy. The first-token target of ${seconds(budgetMs)} applies to the selected chat.`,
   ],
   variants: [fullReply, shortReply].flatMap((tokens) =>
@@ -424,19 +427,19 @@ export const lesson = {
     question,
     answers: [
       {
-        label: seconds(base.finishMs + base.gapMs),
+        label: seconds(challenge.finishMs + challenge.gapMs),
         correct: false,
-        feedback: `Dividing all ${output} tokens by the rate counts “At” twice. It’s already on screen at ${first}. How many tokens are left?`,
+        feedback: `The first token is already visible at ${first}. Dividing all ${challenge.outputTokens} tokens by the rate counts its arrival twice.`,
       },
       {
-        label: seconds(base.finishMs),
+        label: seconds(challenge.finishMs),
         correct: true,
-        feedback: `“At” is visible at ${first}. The remaining ${base.intervals} tokens take ${duration} at ${rate}. With even delivery and no extra overhead, ${first} + ${duration} = ${seconds(base.finishMs)}.`,
+        feedback: `After the first token, ${challenge.outputTokens} − 1 = ${challenge.intervals} gaps remain. At ${rate}, each takes ${challenge.gapMs} ms. Those gaps add ${seconds(challenge.remainingMs)}. Total time is ${first} + ${seconds(challenge.remainingMs)} = ${seconds(challenge.finishMs)}.`,
       },
       {
-        label: duration,
+        label: seconds(challenge.remainingMs),
         correct: false,
-        feedback: `That times the gaps after the first token. Start the clock at Send and include the initial ${first} wait too.`,
+        feedback: `That only times the gaps. Include the ${first} the user waits from Send to the first token.`,
       },
     ],
   },
@@ -461,7 +464,7 @@ export const guide = {
     relatedTopic: 'How tokens form a reply',
     paragraphs: [
       'Time to first token (TTFT) depends on where you measure. Here the app starts timing when you send the request and stops when the first token appears. A server log or the first text event can give a different time.',
-      'During prefill the model processes the prompt and scores possible first tokens. During decoding, each new token joins the input. The model reads the earlier keys and values from the cache, so it only has to compute a new pair for the token it just received.',
+      'During prefill the model processes the prompt and scores possible first tokens. During decoding, each new token joins the input. The model reads the earlier keys and values from the cache, so it only has to compute fresh keys and values for the position it just received.',
       'Our cache grows with the sequence. A model that attends only to a sliding window can discard older entries. Cache size also depends on the model and how it stores numbers.',
       'For one reply, count the tokens that appear after the first and divide by the time they take. For server throughput, count all finished replies and divide by the time you observed the server. Compare similar traffic and reply lengths.',
     ],
@@ -469,6 +472,71 @@ export const guide = {
       'OpenAI · Latency optimization',
       'Hugging Face · Cache strategies',
       'Kwon et al. · PagedAttention and batching',
+    ],
+  },
+}
+
+export const readings = {
+  predict: {
+    title: 'Where does the clock start?',
+    paragraphs: [
+      'Use the reader’s clock. Start at Send and choose two events to mark on it, the first visible text and the last visible text.',
+      'Imagine a separate clock on the server. It can record when a token was ready. Would these clocks still agree if the app waited for a whole sentence?',
+    ],
+  },
+  queue: {
+    title: 'Can a fast model still feel slow?',
+    paragraphs: [
+      'Suppose the queue grows from 0.2 s to 0.6 s. Your request waits 0.4 s longer before the model can even read it. At that point it has generated zero tokens.',
+      'Record when a request enters and leaves the queue. A single total time cannot tell you whether the problem is waiting or processing.',
+    ],
+  },
+  prefill: {
+    title: 'Why does the first token arrive here?',
+    paragraphs: [
+      'The model can process known prompt positions in parallel while the mask protects each position from later words. The last position supplies the scores for the first new token.',
+      'In this simulation selection and delivery add no time. A server log, first text event and first visible text could have three different timestamps in a real app.',
+    ],
+  },
+  cache: {
+    title: 'Why count positions instead of bytes?',
+    paragraphs: [
+      'The cache covers the 400 prompt positions processed so far. The service has chosen “At” but has yet to feed it back in. Counting it now would put the cache one step ahead.',
+      'Each position holds several arrays of numbers across attention layers. To estimate bytes you also need the number of layers, key and value dimensions, head counts and storage format. This cache holds intermediate work for this request, separate from a saved answer.',
+    ],
+  },
+  decode: {
+    title: 'Why 401 positions when two words are visible?',
+    paragraphs: [
+      'The model has processed 400 prompt positions plus the first chosen token. Processing that token produced the scores used to choose “noon”. Its position will be cached on the next pass.',
+      'During the decode phase, the model works through new positions. The decoding rule picks each ID. The tokenizer converts IDs into text for display.',
+    ],
+  },
+  reply: {
+    title: 'Why subtract one?',
+    paragraphs: [
+      'Imagine a reply with just one visible token. When the diamond appears, that reply is already on screen. There are zero later gaps.',
+      'For 21 tokens there are 20 gaps. At 20 tokens per second they take 1 s. Add the 0.8 s start for 1.8 s total. For 3 tokens, two gaps add 0.10 s for 0.90 s total. The first token arrives at the same time.',
+    ],
+  },
+  compare: {
+    title: 'How do I compare two runs fairly?',
+    paragraphs: [
+      'Use the full 21-token reply in both rows. Measure the wait for a turn and the work of processing input separately. Keep the delivery rate at 20 tokens per second.',
+      'Two first tokens could both appear at 1.2 s for different reasons. Compare the lengths of the segments before each diamond. A longer input need not double processing time.',
+    ],
+  },
+  batch: {
+    title: 'Does one fast chat prove the policy works?',
+    paragraphs: [
+      'A server finishing 30 replies in 10 s averages 3 replies per second. An individual request can still wait for the group to fill. The two measurements have different denominators.',
+      'Check the first visible token across many chats under the same arrival pattern. Separate long prompts and watch memory use before adopting a policy.',
+    ],
+  },
+  check: {
+    title: 'What does each end of the line mean?',
+    paragraphs: [
+      'The left dot is already partway through the request. The right dot is the last visible token. Identify what the app has displayed at the left dot before counting intervals.',
     ],
   },
 }

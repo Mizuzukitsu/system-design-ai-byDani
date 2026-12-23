@@ -8,13 +8,15 @@ Before a release, check any changing vendor behaviour against the deployed versi
 
 Use the transformer paper for the architecture’s origin. Use generation and tokenizer documentation for the decoder-only examples. The specific model-selection thresholds, logits and timing values are classroom fixtures.
 
+The [LLM re-audit](evidence/LLM/REVIEW.md) records the examples checked on 19 December 2026. For the new explanations, see [training from prediction errors](https://developers.google.com/machine-learning/crash-course/neural-networks/backpropagation) in L01, [tokenizer decoding](https://huggingface.co/docs/tokenizers/api/decoders) in L02, [attention and the output mapping in sections 3.2 and 3.4](https://arxiv.org/pdf/1706.03762) in L03 and [per-layer key and value reuse](https://huggingface.co/docs/transformers/en/cache_explanation) in L06.
+
 ### LM
 
 [LLMs: What's a large language model?  |  Machine Learning  |  Google for Developers](https://developers.google.com/machine-learning/crash-course/llm/transformers) · L01, L03
 
 ### GEN
 
-[Text generation · Hugging Face](https://huggingface.co/docs/transformers/llm_tutorial) · L01, L04, L05
+[Text generation · Hugging Face](https://huggingface.co/docs/transformers/llm_tutorial) · L01, L04, L05, C01
 
 ### KV
 
@@ -66,7 +68,17 @@ The engineering articles describe particular implementations. The API and SDK gu
 
 ### CALL
 
-[Function calling | OpenAI API](https://developers.openai.com/api/docs/guides/function-calling) · C03, C04
+[Function calling | OpenAI API](https://developers.openai.com/api/docs/guides/function-calling) · C01, C03, C04
+
+### LOG
+
+[OWASP · Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · C01
+
+### TZ
+
+[IANA · Time zone database](https://www.iana.org/time-zones) · C01
+
+C01 uses the distinction between manual input and service-managed history in STATE and between tool definitions and results in CALL. CHAT illustrates model-specific formatting. The one-marker count is a classroom rule. LOG covers data to exclude, and TZ explains date-dependent offsets. See the [C01 review](evidence/C01/REVIEW.md) for scope and checks.
 
 ### HAND
 
@@ -118,7 +130,7 @@ The engineering articles describe particular implementations. The API and SDK gu
 
 ### PROMPT
 
-[Prompt engineering | OpenAI API](https://developers.openai.com/api/docs/guides/prompt-engineering) · C02
+[Prompt engineering | OpenAI API](https://developers.openai.com/api/docs/guides/prompt-engineering) · C01, C02
 
 ### EXEC
 
@@ -166,7 +178,7 @@ The MCP examples follow the linked 2026-07-28 documentation snapshot. Recheck th
 
 ### INJECT
 
-[LLM Prompt Injection Prevention - OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) · C02, A04, R07
+[LLM Prompt Injection Prevention - OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) · C01, C02, A04, R07
 
 ## Retrieval and evaluation
 

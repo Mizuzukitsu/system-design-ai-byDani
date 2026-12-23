@@ -9,6 +9,9 @@ function emptyRecord() {
     attempts: 0,
     selfScore: null as number | null,
     correct: false,
+    assisted: 0,
+    seen: { check: false, fresh: false },
+    previousSuccess: false,
   }
 }
 export type LessonProgress = ReturnType<typeof emptyRecord>
@@ -25,6 +28,7 @@ export const initial = {
   dark: false,
   large: false,
   reduced: false,
+  recall: { support: null as number | null, buffering: null as number | null },
 }
 export type Progress = typeof initial
 
@@ -49,6 +53,7 @@ export function parse(hash: string) {
 export type Scene = NonNullable<ReturnType<typeof parse>>
 
 export function metricValue({ value, unit }: { value: number; unit: string }) {
+  if (unit === 'year') return value + ' year'
   if (unit === 'ms') return value / 1000 + ' s'
   if (unit === 's') return value + ' s'
   return String(value) + (unit === 'percent' ? '%' : '')
@@ -68,7 +73,14 @@ function record(id: LessonId, data?: LessonProgress): LessonProgress {
     selfScore:
       data.selfScore !== null && [0, 1, 2, 3].includes(data.selfScore) ? data.selfScore : null,
     attempts: data.attempts,
-    correct: data.attempts > 0 && data.correct === true,
+    correct: !!data.seen && data.attempts > 0 && data.correct === true,
+    assisted:
+      Number.isSafeInteger(data.assisted) && data.assisted >= 0 && data.assisted <= data.attempts
+        ? data.assisted
+        : 0,
+    seen: { check: data.seen?.check === true, fresh: data.seen?.fresh === true },
+    previousSuccess:
+      data.previousSuccess === true || (!data.seen && data.attempts > 0 && data.correct === true),
   }
 }
 export function restore(raw: string | null): Progress {
@@ -81,6 +93,7 @@ export function restore(raw: string | null): Progress {
       dark: data.dark === true,
       large: data.large === true,
       reduced: data.reduced === true,
+      recall: { support: score(data.recall?.support), buffering: score(data.recall?.buffering) },
     }
   } catch {
     return initial
@@ -100,4 +113,25 @@ export function visit(progress: Progress, hash: string) {
 export function complete(p: Progress, id: LessonId) {
   const { attempts, viewed } = p.records[id]
   return attempts > 0 && lessons[id].keys.every((k) => viewed.includes(k))
+}
+
+function score(value: unknown) {
+  return typeof value === 'number' && [0, 1, 2, 3].includes(value) ? value : null
+}
+
+export type ProblemKind = keyof LessonProgress['seen']
+export type Response = 'reveal' | 'right' | 'wrong'
+
+// The first unaided choice on each problem can demonstrate understanding.
+// Seeing feedback or a solution marks that particular problem as practice.
+export function respond(progress: Progress, id: LessonId, kind: ProblemKind, response: Response) {
+  const record = progress.records[id]
+  const helped = record.seen[kind]
+  const attempted = response !== 'reveal'
+  return updateRecord(progress, id, {
+    seen: { ...record.seen, [kind]: true },
+    attempts: record.attempts + Number(attempted),
+    assisted: record.assisted + Number(attempted && helped),
+    correct: record.correct || (!helped && response === 'right'),
+  })
 }

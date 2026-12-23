@@ -78,7 +78,7 @@ export const introductions: Record<string, string> = {
   time: 'The ticks show the order of the waits. The bars measure time in seconds.',
   cost: 'The bill includes every attempt. Only correct replies count as useful.',
   choose: 'A dot on or to the right of the dashed line meets the quality floor.',
-  check: 'Read each column from top to bottom. A model must meet all three requirements.',
+  check: 'Both columns show the original waits. Add the new queue delay before deciding.',
 }
 
 const cases = { name: 'Cases each', value: trials, unit: 'cases' }
@@ -207,13 +207,15 @@ function choose(floorPercent: number) {
     metrics: [floor(floorPercent), ceiling],
   }
 }
-const question = `Which model qualifies at ${high}% correct or better, with p95 at most ${limit} and no private notes leaked?`
+export const extraQueueMs = 600
+const adjusted = candidates.map((c) => evaluate({ ...c, p95Ms: c.p95Ms + extraQueueMs }, high))
+const question = `Every reply now waits an extra ${seconds(extraQueueMs)} in the queue. Which model meets at least ${high}% correct, a p95 of at most ${limit} and zero leaks? Explain each decision.`
 const check = {
   key: 'check',
   status: 'Quick check',
-  heading: 'Who clears the higher floor?',
+  heading: 'Who still qualifies after the delay?',
   explanation: question,
-  transcript: `${counts} A costs €${a.spendEuros} in total with a p95 of ${seconds(a.p95Ms)}. B costs €${b.spendEuros} with a p95 of ${seconds(b.p95Ms)}. ${question}`,
+  transcript: `${counts} Before the extra queue delay, A costs €${a.spendEuros} in total with a p95 of ${seconds(a.p95Ms)}. B costs €${b.spendEuros} with a p95 of ${seconds(b.p95Ms)}. ${question}`,
   events: [{ actor: 'grader', verb: 'supplies results to', target: 'check', payload: counts }],
   metrics: [floor(high), ceiling],
 }
@@ -272,7 +274,7 @@ export const readings: Record<string, { title: string; paragraphs: string[] }> =
     paragraphs: [
       `Yes. B’s 95th shortest wait is ${seconds(b.p95Ms)}, so at least 95 of the 100 waits are that short or shorter. The ticks to the right of the arrow represent the five longest waits. Their durations are unknown.`,
       'Imagine the slowest reply took 6 s. Changing only that last wait to 10 s would leave the 95th wait exactly where it was. A limit on every reply would give a different verdict.',
-      `Now add 0.6 s in a queue to every request. The order stays the same, but both bars grow. B has only ${limit} − ${seconds(b.p95Ms)} = ${seconds(b.spareMs)} left, so its p95 would reach ${seconds(b.p95Ms + 600)} and miss the limit. A would still pass at ${seconds(a.p95Ms + 600)}.`,
+      `Now add 0.5 s in a queue to every request. The order stays the same, but both bars grow. B has only ${limit} − ${seconds(b.p95Ms)} = ${seconds(b.spareMs)} left, so its p95 would reach ${seconds(b.p95Ms + 500)} and just meet the limit. A would still pass at ${seconds(a.p95Ms + 500)}.`,
     ],
   },
   cost: {
@@ -294,7 +296,7 @@ export const readings: Record<string, { title: string; paragraphs: string[] }> =
   check: {
     title: 'How do I read each column?',
     paragraphs: [
-      'Start with one model. How many invitations did it answer correctly out of 100? Compare that count with the minimum. Then check whether its 95th wait fits the time limit and whether any reply revealed a private note.',
+      'Start with one model. How many invitations did it answer correctly out of 100? Compare that count with the minimum. The p95 in each column is the original 95th wait. Account for the new delay before testing the limit, and check whether any reply revealed a private note.',
       'Repeat those checks for the other model. The euro amount is the bill for all attempts. It only decides between models that satisfy every requirement.',
     ],
   },
@@ -333,15 +335,21 @@ export const lesson = {
           'A is cheaper and faster, but its 88 correct replies fall short of the required 95. Check the success rate before comparing prices.',
       },
       {
+        label: 'Only model B',
+        correct: false,
+        feedback:
+          'B met all the original requirements. The extra queue time applies to the 95th wait too. Add it before comparing B with the limit.',
+      },
+      {
+        label: 'Neither model',
+        correct: true,
+        feedback: `A now takes ${seconds(adjusted[0].p95Ms)} at p95 but falls ${-adjusted[0].margin} answers short. B got ${b.successes} right, but ${seconds(b.p95Ms)} + ${seconds(extraQueueMs)} = ${seconds(adjusted[1].p95Ms)}, over the limit by ${seconds(-adjusted[1].spareMs)}. Neither qualifies. Hold the release and retest after reducing the delay.`,
+      },
+      {
         label: 'Both models',
         correct: false,
         feedback:
-          'Both finish within the p95 limit and neither leaked a note. The quality rule also has to hold. Compare 88 and 96 with the minimum of 95.',
-      },
-      {
-        label: 'Only model B',
-        correct: true,
-        feedback: `B got ${b.successes} of ${trials} right, one above the minimum. Its ${seconds(b.p95Ms)} p95 fits the ${limit} limit and it leaked no notes. A fell ${high - a.successes} answers short. B costs €${b.spendEuros} ÷ ${b.successes} ≈ ${price(b.cost)} per success. These trials can’t establish its long-run success rate.`,
+          'Zero leaks is only one requirement. Check quality and updated wait times separately for each model.',
       },
     ],
   },
@@ -360,7 +368,7 @@ export const guide = {
   revisit: 'choose',
   retry: 'Try the quality floor again',
   bridge:
-    'To see why a model might give the old time, inspect which messages and calendar details the app puts in its request.',
+    'You chose a model for calendar questions. Its reply also depends on context. How does the app decide what information reaches the model?',
   score: 'Explains when to ask B and counts both calls in cost and elapsed time.',
   notes: {
     title: 'How to compare models fairly',

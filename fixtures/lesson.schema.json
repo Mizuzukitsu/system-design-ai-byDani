@@ -19,6 +19,11 @@
   "else": { "properties": { "variants": { "items": { "not": { "required": ["settings"] } } } } },
   "allOf": [
     {
+      "if": { "properties": { "scene": { "const": "request-assembly" } } },
+      "then": { "properties": { "variants": { "items": { "required": ["selected"] } } } },
+      "else": { "properties": { "variants": { "items": { "not": { "required": ["selected"] } } } } }
+    },
+    {
       "if": { "properties": { "scene": { "const": "model-selection" } } },
       "then": { "properties": { "variants": { "items": { "required": ["floorPercent"] } } } },
       "else": { "properties": { "variants": { "items": { "not": { "required": ["floorPercent"] } } } } }
@@ -102,6 +107,11 @@
             "type": "string",
             "minLength": 1
           },
+          "selected": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "enum": ["question", "invite", "zone", "tool"] }
+          },
           "floorPercent": { "type": "integer", "minimum": 85, "maximum": 95 },
           "timing": {
             "type": "object",
@@ -140,7 +150,11 @@
                 "status"
               ],
               "additionalProperties": false,
+              "if": { "required": ["diagramTitle"] },
+              "then": { "properties": { "metrics": { "maxItems": 0 } } },
+              "else": { "properties": { "metrics": { "minItems": 1 } } },
               "properties": {
+                "diagramTitle": { "type": "string", "minLength": 1 },
                 "frame": {
                   "type": "object",
                   "required": ["tokens", "messages", "outcome"],
@@ -229,8 +243,7 @@
                       { "properties": { "unit": { "const": "unitless draw" }, "value": { "exclusiveMaximum": 1 } } },
                       { "properties": { "unit": { "not": { "enum": ["unitless divisor", "unitless draw"] } }, "value": { "type": "integer" } } }
                     ]
-                  },
-                  "minItems": 1
+                  }
                 },
                 "status": {
                   "type": "string",

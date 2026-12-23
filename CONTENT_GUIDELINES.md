@@ -18,6 +18,10 @@ A learner should be able to predict what happens, inspect what actually happened
 
 Use as many small steps as the mechanism needs. Four to eight is a useful starting range. The table describes teaching functions. Combine compatible beats to keep the visual path short.
 
+## Introducing a new topic
+
+At the start of a section, connect a familiar mechanism to a problem it leaves open. Define the new idea in the first view and show what goes wrong when it is missing or out of date. Use the same example to introduce each part, explain what it contributes and show the decision the learner will be able to make. Keep this explanation available with the optional reading closed.
+
 ## Editorial rules
 
 - Begin with an observable action. Use short sentences with a named actor. Define a term before using its abbreviation. Offer one concrete example before a formula or a general rule.

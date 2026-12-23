@@ -99,7 +99,7 @@ def exercise(browser, url):
         expect(loc('.tokenButton[aria-pressed=true]')).to_have_count(1 if quiz else 2)
         expect(loc('[data-masked=true]')).to_have_count((3-n)*(1 if quiz else 2))
         words = [['the', 'bank', 'flooded']] if quiz else [
-            ['river', 'bank', 'nearby'], ['loan', 'bank', 'nearby']]
+            ['river', 'bank', 'nearby'], ['savings', 'bank', 'nearby']]
         visible = [word for phrase in words for word in phrase[:n]]
         assert loc('.tokenTile').evaluate_all(
             'els=>els.map(e=>e.dataset.word).filter(Boolean)') == visible
@@ -119,11 +119,11 @@ def exercise(browser, url):
             return
         expect(loc('[data-source]')).to_have_count(2*n)
         expect(loc('[data-stop]')).to_have_count(2*(3-n))
-        expected = {1: ['river → [8, 0]', 'loan → [0, 8]'],
+        expected = {1: ['river → [8, 0]', 'savings → [0, 8]'],
                     2: ['bank → [5, 2]', 'bank → [1, 6]'],
                     3: ['nearby → [4, 3]', 'nearby → [2, 5]']}
         expect(loc('[data-output] text')).to_have_text(expected[n])
-        for name in ['river', 'loan']:
+        for name in ['river', 'savings']:
             assert loc('#'+name+' [data-source]').evaluate_all(
                 'els=>els.map(e=>e.dataset.source)') == [name, 'bank', 'nearby'][:n]
 
@@ -168,6 +168,8 @@ def exercise(browser, url):
     press('ArrowRight')
     expect(loc('[data-label] text')).to_have_text(['[2, 2] + [0, 2] = [2, 4]'] * 2)
     press('ArrowRight')
+    expect(loc('[data-share]')).to_have_count(4)
+    press('ArrowRight')
     expect(loc('[data-output] text')).to_have_text(['bank → [5, 2]', 'bank → [1, 6]'])
     press('r')
     p.wait_for_timeout(225)
@@ -185,6 +187,8 @@ def exercise(browser, url):
     p.wait_for_timeout(125)
     assert frame()[1] > start[1]
     report['pause'] = 'Unchanged SVG time and position for 1050 ms, resumed travel'
+    press('ArrowRight')
+    expect(loc('[data-next-score] text')).to_have_text(['eroded · 5','closed · 2','eroded · 1','closed · 6'])
     press('ArrowRight')
     reading(1)
     expect(button('Previous word')).to_be_disabled()
@@ -231,12 +235,12 @@ def exercise(browser, url):
     expect(loc('.staticReplay')).to_contain_text('river bank nearby')
     button('Transcript').click()
     expect(loc('dialog')).not_to_contain_text('[', use_inner_text=True)
-    loc('dialog summary').click()
+    loc('dialog summary').filter(has_text='Show vector calculations').click()
     expect(loc('dialog')).to_contain_text('nearby [3, 4] at 50%')
     loc('dialog').get_by_role('button', name='Position 1').click()
-    reading(1)
-    button('Transcript').click()
+    expect(loc('dialog')).to_be_visible()
     press('Escape')
+    reading(1)
     expect(button('Transcript')).to_be_focused()
     button('Reveal next word').press('Enter')
     reading(2)
@@ -291,7 +295,7 @@ def exercise(browser, url):
     expect(loc('dialog')).to_contain_text('L03 · Complete')
     expect(button('L04 · Predicting the next token')).to_be_visible()
     finished = state()
-    assert finished['L03']['attempts'] == 3 and finished['L03']['correct'] and finished['L03']['selfScore'] == 3
+    assert finished['L03']['attempts'] == 3 and not finished['L03']['correct'] and finished['L03']['assisted'] == 3 and finished['L03']['selfScore'] == 3
     assert finished['L02']['attempts'] == 0 and finished['L01']['selfScore'] is None
     press('Escape')
     button('Replay').click()
@@ -341,7 +345,7 @@ def exercise(browser, url):
                             button('Hide vectors').click()
                     bounds(p)
                     report['layouts'] += 1
-                    if w == 1363 and not dark and n == 2 and key in ['embed', 'position','attend','mask']:
+                    if w == 1363 and not dark and n == 2 and key in ['embed', 'position','match','attend','score','mask']:
                         capture(key)
                     if w == 1363 and key == 'mask' and ((dark and n == 3) or (not dark and n == 1)):
                         capture('dark' if dark else 'first')
@@ -361,7 +365,7 @@ def exercise(browser, url):
     p.get_by_label('Larger reading text').check()
     press('Escape')
     p.emulate_media(forced_colors='active')
-    loc('#loan .tokenButton').last.click()
+    loc('#savings .tokenButton').last.click()
     reading(3)
     bounds(p)
     p.close()
@@ -370,8 +374,8 @@ def exercise(browser, url):
     disk.context.set_offline(True)
     disk.goto((root/'build/L03.html').as_uri())
     expect(disk.locator('h1')).to_have_text(fixture['title'])
-    disk.locator('.track button').nth(4).click()
-    disk.locator('#loan .tokenButton').last.click()
+    disk.get_by_role('button',name='Mask',exact=True).click()
+    disk.locator('#savings .tokenButton').last.click()
     expect(disk.locator('[data-masked=true]')).to_have_count(0)
     report['maskPhone'] = sample(disk)
     disk.close()

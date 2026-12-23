@@ -10,8 +10,12 @@ test('stable steps and deep links reproduce every variant', () => {
     for (const [i, step] of branch.steps.entries()) {
       assert.equal(parse(route('L01', i, branch.id))?.step, step)
       assert.equal(step.key, keys[i])
-      assert.equal(step.metrics[0].value, Math.min(i, 2))
-      assert.equal(step.metrics[1].value, 0)
+      if (step.key === 'check') {
+        assert.deepEqual(step.metrics, [{ name: 'Replies shown', value: 1, unit: 'reply' }])
+      } else {
+        assert.equal(step.metrics[0].value, Math.min(i, 2))
+        assert.equal(step.metrics[1].value, 0)
+      }
       for (const event of step.events) {
         for (const name of [event.actor, event.target])
           assert.ok(['model', 'profile', 'a', 'b'].includes(name))
@@ -36,10 +40,10 @@ test('only the app adds the nickname to the second request', () => {
   assert.equal(yes[3].events.at(-1)?.payload, 'It’s Jo.')
   assert.equal(no[3].events.at(-1)?.payload, 'I don’t know.')
   assert.deepEqual(
-    yes.map((s) => s.metrics[2].value),
-    [0, 0, 0, 1, 1, 1],
+    yes.slice(0, -1).map((s) => s.metrics[2].value),
+    [0, 0, 0, 1, 1],
   )
-  assert.ok(no.every((s) => s.metrics[2].value === 0))
+  assert.ok(no.slice(0, -1).every((s) => s.metrics[2].value === 0))
 })
 test('visits, attempts and understanding are independent', () => {
   const seen = keys.reduce((state, _, i) => visit(state, route('L01', i, 'off')), initial)

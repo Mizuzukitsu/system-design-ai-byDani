@@ -1,0 +1,43 @@
+{
+  "build": "index-DHa25wwE.js",
+  "passes": [
+    {
+      "width": 1363,
+      "height": 936,
+      "dark": false,
+      "readings": 62,
+      "checks": 8,
+      "fresh": 8,
+      "recall": 2,
+      "reset": true,
+      "reduced_motion": true,
+      "offline": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dark": true,
+      "readings": 62,
+      "checks": 8,
+      "fresh": 8,
+      "recall": 2,
+      "reset": true,
+      "reduced_motion": true,
+      "offline": true
+    },
+    {
+      "width": 320,
+      "height": 680,
+      "dark": false,
+      "readings": 62,
+      "checks": 8,
+      "fresh": 8,
+      "recall": 2,
+      "reset": true,
+      "reduced_motion": true,
+      "offline": true
+    }
+  ],
+  "browser": "Chromium 159.0.8154.6",
+  "session_only": true
+}

@@ -9,6 +9,8 @@ export type Unit = (typeof units)[number]
 export type Panel =
   | 'Course'
   | 'Practice'
+  | 'LLM recall'
+  | { kind: 'fresh'; id: LessonId; title: 'Fresh problem' }
   | 'Blueprints'
   | 'Cheatsheets'
   | 'Search'
@@ -134,9 +136,10 @@ export function Tree({
   )
 }
 const aliases: Record<string, string> = {
-  L03: 'river bank loan bank causal mask self-attention attention head positional encoding',
+  L03: 'river bank savings bank loan bank causal mask self-attention attention head positional encoding',
   L04: 'next token logits softmax probability distribution sampling greedy decoding temperature cumulative draw',
   L05: 'autoregressive decoding end of sequence EOS stop token output limit streaming chunks interrupted connection disconnect unknown status recovery lookup retry cancelled',
+  C01: 'tool definition input schema evidence conversation history context window next token tool result request inspector time zone timezone credential secret vault chat template context engineering token count what the model sees system prompt user message role',
   C07: 'context window',
   L06: 'ttft time to first token latency prefill decoding key-value cache inter-token delay tokens per second',
   L07: 'model selection cost per success cost per correct answer success rate quality threshold latency budget p95 routing escalation',
@@ -159,7 +162,7 @@ export function Explore({
 }) {
   const [query, set] = useState('')
   const q = query.trim().toLowerCase()
-  if (typeof panel === 'object')
+  if (typeof panel === 'object' && !('kind' in panel))
     return (
       <>
         <p>{panel.id} · Course preview</p>
@@ -178,15 +181,30 @@ export function Explore({
   if (panel === 'Practice' || panel === 'Blueprints')
     return (
       <>
-        {panel === 'Practice' &&
-          units.map(
-            ({ id }) =>
-              isLesson(id) && (
-                <button key={id} className="item" onClick={() => quickCheck(id)}>
-                  {id} · Quick check <Icon name="arrow" />
-                </button>
-              ),
-          )}
+        {panel === 'Practice' && (
+          <>
+            <button className="item" onClick={() => show('LLM recall')}>
+              LLM recall <Icon name="arrow" />
+            </button>
+            <p>Explain a slow support reply. Return later for a different cause.</p>
+            {units.map(
+              ({ id }) =>
+                isLesson(id) && (
+                  <div key={id} className="practiceRow">
+                    <button className="item" onClick={() => quickCheck(id)}>
+                      {id} · Quick check <Icon name="arrow" />
+                    </button>
+                    <button
+                      className="item"
+                      onClick={() => show({ kind: 'fresh', id, title: 'Fresh problem' })}
+                    >
+                      {id} · Fresh problem <Icon name="arrow" />
+                    </button>
+                  </div>
+                ),
+            )}
+          </>
+        )}
         <h3>{panel === 'Practice' ? 'Mock interviews' : 'Worked designs'} · Preview</h3>
         {units
           .filter((u) => u.assessment === 'case')

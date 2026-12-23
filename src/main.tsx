@@ -5,18 +5,19 @@ import { Stage, useMedia } from './Stage'
 import { DistributionControls } from './DistributionDiagram'
 import { ReplyControls } from './ReplyDiagram'
 import { TimingControls } from './TimingDiagram'
+import { RequestControls } from './RequestDiagram'
 import { FloorControls } from './SelectionDiagram'
-import { introductions } from '../fixtures/L04'
-import { introduction as timingIntroduction } from '../fixtures/L06'
-import { introductions as selectionIntroductions } from '../fixtures/L07'
-import { Guide, Timeline, Controls, PositionPicker, SelectionReading } from './Guide'
+import { Guide, Timeline, Controls, PositionPicker, StepReading } from './Guide'
 import { Icon } from './Icons'
+import { Answers, SectionRecall } from './Recall'
+import { fresh } from '../fixtures/recall'
 import {
   complete,
   metricValue,
   initial,
   parse,
   restore,
+  respond,
   route,
   storageKey,
   previousKey,
@@ -98,12 +99,13 @@ function App() {
   const { id, data, index, primary, variant } = current
   const { keys, lesson, labels, guide } = data
   const reading = id === 'L03' && ['mask', 'check'].includes(current.step.key)
+  const checking = current.step.key === 'check'
   const transcriptStart =
-    reading ||
-    (id === 'L05' && current.step.key === 'recover') ||
-    (current.step.key === 'check' && ['L04', 'L05', 'L06', 'L07'].includes(id))
-      ? index
-      : 0
+    checking || reading || id === 'C01' || current.step.key === 'recover' ? index : 0
+  const cue =
+    'introductions' in data
+      ? data.introductions[current.step.key]
+      : data.introduction(current.step.key, variant.id)
   const progress = p.records[id]
   const unitIndex = units.findIndex((u) => u.id === id)
   const unit = units[unitIndex]
@@ -132,6 +134,12 @@ function App() {
   }
   // Each reading exercise starts at its first word. Explicit deep links keep the selected word.
   function go(i: number, selection = id === 'L03' && i !== index ? undefined : variant.id) {
+    if (panel === 'Transcript' && i === index) {
+      const nextHash = route(id, i, selection)
+      if (nextHash !== hash) history.pushState(null, '', nextHash)
+      setHash(nextHash)
+      return
+    }
     navigate(id, i, selection)
   }
   // Keep the transcript and slider focused. A continuous drag gets one history entry.
@@ -192,7 +200,13 @@ function App() {
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault()
-        go(index + (e.key === 'ArrowRight' ? 1 : -1))
+        // A second key can arrive before the previous hashchange has rendered.
+        const position = parse(location.hash) ?? current
+        navigate(
+          position.id,
+          position.index + (e.key === 'ArrowRight' ? 1 : -1),
+          position.id === 'L03' ? undefined : position.variant.id,
+        )
       }
     }
     window.addEventListener('keydown', keyboard)
@@ -202,7 +216,29 @@ function App() {
   const tree = <Tree show={display} open={open} p={p} active={id} />
   const missed = keys.findIndex((k) => !progress.viewed.includes(k))
   function panelBody(panel: Panel) {
+    if (typeof panel === 'object' && 'kind' in panel) {
+      const target = panel.id
+      return (
+        <>
+          <h3>
+            {target} · {lessons[target].lesson.title}
+          </h3>
+          <Answers
+            key={target}
+            problem={fresh[target]}
+            seen={p.records[target].seen.fresh}
+            respond={(answer) => setP((old) => respond(old, target, 'fresh', answer))}
+          >
+            <button className="link" onClick={() => display('Practice')}>
+              Back to Practice <Icon name="arrow" />
+            </button>
+          </Answers>
+        </>
+      )
+    }
     switch (panel) {
+      case 'LLM recall':
+        return <SectionRecall scores={p.recall} onScore={(recall) => update({ recall })} />
       case 'Course':
         return (
           <>
@@ -253,14 +289,30 @@ function App() {
             </h3>
             <p>
               {progress.viewed.length} of {keys.length} steps viewed · {progress.attempts} check
-              attempts
+              attempts · {progress.assisted} with help
             </p>
             <p>
               {progress.correct
-                ? 'Understanding demonstrated by a correct answer.'
-                : 'Demonstrate understanding with a correct answer.'}{' '}
-              View every step and attempt the check to complete {id}.
+                ? 'Answered at least one problem correctly before seeing feedback.'
+                : 'No independent correct answer yet.'}{' '}
+              {progress.previousSuccess &&
+                'An earlier answer was correct. Help history was unavailable. '}
+              View every step and attempt a check to complete {id}.
             </p>
+            {progress.seen.check && (
+              <button
+                className="item"
+                onClick={() => display({ kind: 'fresh', id, title: 'Fresh problem' })}
+              >
+                {progress.seen.fresh ? 'Revisit the second problem' : 'Try a fresh problem'}{' '}
+                <Icon name="arrow" />
+              </button>
+            )}
+            {id === 'L07' && (
+              <button className="item" onClick={() => display('LLM recall')}>
+                LLM recall <Icon name="arrow" />
+              </button>
+            )}
             {progress.selfScore !== null && <p>Interview self-score · {progress.selfScore} / 3</p>}
             {missed >= 0 && (
               <button className="item" onClick={() => go(missed)}>
@@ -280,6 +332,7 @@ function App() {
             <button className="item" onClick={() => display('Interview')}>
               Interview follow-up <Icon name="arrow" />
             </button>
+            {'takeaway' in guide && progress.viewed.includes('context') && <p>{guide.takeaway}</p>}
             <p>{guide.bridge}</p>
             <button className="link" onClick={() => open(next)}>
               {next.id} · {next.title}
@@ -324,7 +377,9 @@ function App() {
         return (
           <>
             <p>
-              {id === 'L01' && variant.label + ' · Selected scenario for step 4 onward'}
+              {id === 'L01' &&
+                !checking &&
+                variant.label + ' · Selected scenario for step 4 onward'}
               {id === 'L02' &&
                 'Teaching example · ' + (index === 4 ? variant.label : 'Tokenizer A')}
               {id === 'L03' && 'Teaching example · Each word is one token.'}
@@ -332,6 +387,10 @@ function App() {
               {id === 'L05' && 'Toy model · Simulated stream.'}
               {id === 'L06' && 'Simulated times from Send to visible text.'}
               {id === 'L07' && 'Simulated calendar questions, prices and timings.'}
+              {id === 'C01' &&
+                ('diagramTitle' in current.step
+                  ? current.step.diagramTitle
+                  : 'Simulated calendar request')}
             </p>
             {variant.steps.slice(transcriptStart, index + 1).map((s, i) => (
               <section key={s.key}>
@@ -348,7 +407,8 @@ function App() {
             {id === 'L07' && current.step.key === 'choose' && (
               <FloorControls value={Number(variant.id)} onChange={changeFloor} />
             )}
-            {id === 'L07' && <SelectionReading stepKey={current.step.key} />}
+            {id === 'C01' && <RequestControls scene={current} go={go} />}
+            <StepReading scene={current} />
             {reading && (
               <>
                 <h3>Select a word</h3>
@@ -363,9 +423,9 @@ function App() {
                 )}
               </>
             )}
-            {id === 'L01' && index >= 3 && (
-              <button className="raised" onClick={() => go(3, primary ? 'off' : 'on')}>
-                Turn profile {primary ? 'off' : 'on'}
+            {id === 'L01' && !checking && index >= 3 && (
+              <button className="raised" onClick={() => go(index, primary ? 'off' : 'on')}>
+                {primary ? 'Omit saved nickname' : 'Include saved nickname'}
               </button>
             )}
             {id === 'L02' && index === 4 && (
@@ -411,22 +471,21 @@ function App() {
             ))}
           </>
         )
-      case 'Interview':
-        return (
+      case 'Interview': {
+        const rehearsal = 'rehearsal' in guide ? guide.rehearsal : null
+        const levels =
+          'score' in guide
+            ? [
+                'Missing or incorrect mechanism.',
+                'Names a solution only.',
+                guide.score,
+                'Also gives a trade-off, a failure test and an alternative.',
+              ]
+            : guide.rehearsal.levels
+        const rubric = (
           <>
-            <p>{lesson.interview.prompt}</p>
-            <p>Explain a failure, how you’d detect it and when you’d choose another approach.</p>
-            <details>
-              <summary>Show a worked answer</summary>
-              <p>{lesson.interview.expected}</p>
-            </details>
             <h3>Score your explanation</h3>
-            {[
-              'Missing or incorrect mechanism.',
-              'Names a solution only.',
-              guide.score,
-              'Also gives a trade-off, a failure test and an alternative.',
-            ].map((level, i) => (
+            {levels.map((level, i) => (
               <label key={level}>
                 <input
                   type="radio"
@@ -440,6 +499,29 @@ function App() {
             <small>This self-score is separate from the lesson check.</small>
           </>
         )
+        return (
+          <div className={rehearsal ? 'rehearsal' : undefined}>
+            {rehearsal && <h3>Explain it aloud</h3>}
+            <p>{lesson.interview.prompt}</p>
+            {rehearsal && <h3>Now change the constraint</h3>}
+            <p>
+              {rehearsal?.constraint ??
+                'Explain a failure, how you’d detect it and when you’d choose another approach.'}
+            </p>
+            <details>
+              <summary>Show a worked answer{rehearsal && ' and scoring criteria'}</summary>
+              <p>{lesson.interview.expected}</p>
+              {rehearsal && (
+                <>
+                  <p>{rehearsal.answer}</p>
+                  {rubric}
+                </>
+              )}
+            </details>
+            {!rehearsal && rubric}
+          </div>
+        )
+      }
       default:
         return (
           <Explore
@@ -496,15 +578,7 @@ function App() {
                 </b>
               </div>
             </div>
-            <div>
-              {id === 'L04'
-                ? (introductions[current.step.key] ?? lesson.objective)
-                : id === 'L06'
-                  ? (timingIntroduction(current.step.key, variant.id) ?? lesson.objective)
-                  : id === 'L07'
-                    ? (selectionIntroductions[current.step.key] ?? lesson.objective)
-                    : lesson.objective}
-            </div>
+            <div>{cue ?? lesson.objective}</div>
           </div>
           <Stage
             scene={current}
@@ -519,21 +593,20 @@ function App() {
           {...nav}
           key={id}
           viewed={progress.viewed}
-          attempt={(correct) =>
-            setP((old) =>
-              updateRecord(old, id, {
-                attempts: old.records[id].attempts + 1,
-                correct: old.records[id].correct || correct,
-              }),
-            )
-          }
+          seen={progress.seen.check}
+          triedFresh={progress.seen.fresh}
+          respond={(answer) => setP((old) => respond(old, id, 'check', answer))}
         />
       </main>
       <div className="mobileControls">
         <Controls {...nav} />
       </div>
       {panel && (
-        <Modal title={typeof panel === 'string' ? panel : panel.title} close={close}>
+        <Modal
+          key={typeof panel === 'string' ? panel : panel.title}
+          title={typeof panel === 'string' ? panel : panel.title}
+          close={close}
+        >
           {panelBody(panel)}
         </Modal>
       )}

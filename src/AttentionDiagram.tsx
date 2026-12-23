@@ -1,4 +1,14 @@
-import { checkWords, prefix, rows, vector, type Row } from '../fixtures/L03'
+import {
+  matchKeys,
+  matches,
+  outputs,
+  query,
+  checkWords,
+  prefix,
+  rows,
+  vector,
+  type Row,
+} from '../fixtures/L03'
 import { Label, Model, Paint, Packet } from './Artwork'
 import { Loan, River } from './ContextArt'
 import type { Scene } from './state'
@@ -15,7 +25,7 @@ type Props = {
 
 const colors: Record<string, [string, string]> = {
   river: ['sky', 'blue'],
-  loan: ['butter', 'gold'],
+  savings: ['butter', 'gold'],
   bank: ['lilac', 'violet'],
 }
 function Tile({
@@ -104,7 +114,12 @@ function Tile({
             <path d="M0 4V9" strokeWidth="3.5" />
           </g>
         ) : (
-          <text y={value ? -3 : 7} fontSize={word.length > 5 ? 19 : 21} fontWeight="800" fill={ink}>
+          <text
+            y={value ? -3 : 7}
+            fontSize={word.length > 6 ? 17 : word.length > 5 ? 19 : 21}
+            fontWeight="800"
+            fill={ink}
+          >
             {masked ? '?' : word}
           </text>
         )}
@@ -271,6 +286,86 @@ function Question(props: Props) {
   )
 }
 
+// Reuse the same rows, position and shares in Match, Attend and Score.
+function TraceColumns({
+  small,
+  reduced,
+  scoring,
+}: {
+  small: boolean
+  reduced: boolean
+  scoring: boolean
+}) {
+  const traces = rows('attend', '2')
+  return (
+    <>
+      {traces.map(({ clue, tokens }, i) => {
+        const x = small ? 185 : i ? 565 : 195
+        const y = small ? 24 + i * (scoring ? 218 : 248) : 191
+        const { output, scores } = outputs[i]
+        return (
+          <g key={clue} transform={`translate(${x} ${y})`}>
+            {!small && (
+              <g data-art="" transform="translate(0 -99) scale(.86)">
+                {i ? <Loan /> : <River />}
+              </g>
+            )}
+            <Label
+              x={0}
+              y={0}
+              text={clue + ' bank'}
+              fill={i ? 'var(--apricot)' : 'var(--sky)'}
+              size={19}
+            />
+            <Label
+              x={0}
+              y={46}
+              text={scoring ? 'bank → ' + vector(output) : 'bank · query ' + query}
+              fill={scoring ? 'var(--mint)' : 'var(--violet)'}
+              size={17}
+            />
+            {tokens.map(({ word, weight }, j) => {
+              const dx = j ? 85 : -85
+              return (
+                <g key={word}>
+                  <Arrow
+                    path={`M${dx / 2} 70L${dx} ${scoring ? 130 : 91}`}
+                    travel={!reduced}
+                    order={j}
+                  />
+                  {scoring ? (
+                    <g data-next-score={scores[j].word}>
+                      <Label
+                        x={dx}
+                        y={157}
+                        text={scores[j].word + ' · ' + scores[j].score}
+                        size={18}
+                        fill={
+                          scores[j].score > scores[1 - j].score ? 'var(--mint)' : 'var(--neutral)'
+                        }
+                      />
+                    </g>
+                  ) : (
+                    <>
+                      <Label x={dx} y={114} text={word + ' · key ' + matchKeys[j]} size={15} />
+                      <text data-label="" x={dx} y={156} fontSize={17}>
+                        {query} × {matchKeys[j]} = {matches[j]}
+                      </text>
+                      <g data-share={word}>
+                        <Label x={dx} y={184} text={weight + '%'} size={16} fill="var(--mint)" />
+                      </g>
+                    </>
+                  )}
+                </g>
+              )
+            })}
+          </g>
+        )
+      })}
+    </>
+  )
+}
+
 export function AttentionDiagram(props: Props) {
   const { scene, small, reduced, select, vectors } = props
   const { step, variant } = scene
@@ -286,7 +381,9 @@ export function AttentionDiagram(props: Props) {
     predict: 'Select either “bank” to look inside',
     embed: 'Same token ID, same embedding',
     position: 'Embedding + position signal',
-    attend: 'Illustrative arrows · One head',
+    match: 'Equal matches give equal shares',
+    attend: 'Each arrow supplies half',
+    score: 'Next-token scores · Toy rule',
     mask: vectors
       ? 'Illustrative arrows · One head'
       : [
@@ -304,12 +401,22 @@ export function AttentionDiagram(props: Props) {
     numbers: { tileY: small ? 72 : 243, scale: 0.91, artY: 92 },
   }[layout]
   const rowSpacing = reading ? 162 : mixing ? 253 : 212
-  const captionY = small ? (reading ? 340 : mixing ? 526 : 440) : reading ? 433 : 465
+  const captionY = small
+    ? key === 'match'
+      ? 514
+      : reading
+        ? 340
+        : mixing
+          ? 526
+          : 440
+    : reading
+      ? 433
+      : 465
   return (
     <>
       <title id="picture-title">
         {step.heading} ·{' '}
-        {key === 'check' ? 'A new phrase' : mask ? 'Two phrases' : 'River bank and loan bank'}
+        {key === 'check' ? 'A new phrase' : mask ? 'Two phrases' : 'River bank and savings bank'}
       </title>
       <desc id="description">{step.transcript}</desc>
       <Paint />
@@ -321,6 +428,8 @@ export function AttentionDiagram(props: Props) {
       <g textAnchor="middle" fill="var(--read)">
         {key === 'check' ? (
           <Question {...props} />
+        ) : key === 'score' || key === 'match' ? (
+          <TraceColumns small={small} reduced={reduced} scoring={key === 'score'} />
         ) : (
           rows(key, variant.id).map((row, i) => {
             const cx = small ? 185 : i ? 565 : 195

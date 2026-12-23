@@ -825,6 +825,10 @@ dialog {
 dialog::backdrop {
   background: #1c18136b;
 }
+/* Keep earlier diagrams and feedback out of view during independent recall. */
+dialog:has(.answers, .recallCases)::backdrop {
+  background: var(--page, #f4ebe0);
+}
 .dialogBody {
   padding: 20px;
   overflow-wrap: anywhere;
@@ -1093,7 +1097,11 @@ dialog .tree {
   .rail {
     display: flex;
   }
-  .dialogBody {
+  /* Keep earlier diagrams and feedback out of view during independent recall. */
+dialog:has(.answers, .recallCases)::backdrop {
+  background: var(--page, #f4ebe0);
+}
+.dialogBody {
     padding: 14px;
   }
 }
@@ -1253,7 +1261,7 @@ dialog .tree {
   }
 }
 @media (max-width: 359px) {
-  .sheet:has([data-scene='request-timing']) .track b {
+  .sheet:has([data-scene='request-timing'], [data-scene='request-assembly']) .track b {
     width: 26px;
     height: 26px;
   }
@@ -1427,14 +1435,14 @@ dialog .tree {
   }
 }
 @media (min-width: 961px) {
-  /* The guide can wrap to an extra line while the slider is being dragged. */
-  .sheet:has([data-scene='model-selection']) {
+  /* Keep the drawing in view while the learner expands the guide. */
+  .sheet {
     align-self: start;
     min-height: calc(100dvh - 65px);
   }
 }
 @media (min-width: 961px) and (min-height: 850px) {
-  .sheet:has([data-scene='model-selection']) {
+  .sheet {
     position: sticky;
     top: 54px;
   }
@@ -1475,4 +1483,142 @@ dialog .tree {
   [data-scene='model-selection'] .spaceKey {
     font-size: 12px;
   }
+}
+
+@media (max-width: 960px) {
+  [data-scene='frozen-weights'] .legend {
+    display: none;
+  }
+}
+@media (max-width: 799px) {
+  .diagramReading summary {
+    font-size: var(--reading);
+  }
+}
+
+.answers {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.answers p {
+  margin: 0;
+}
+.practiceNote {
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.practiceRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 0 12px;
+}
+
+/* One set of choices drives the draft, inspector, response and trace. */
+.requestControls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 8px 12px;
+}
+.requestControls button {
+  font-size: 13px;
+  padding-inline: 8px;
+  min-height: 44px;
+}
+.requestControls button span {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  display: grid;
+  place-content: center;
+}
+@media (min-width: 800px) {
+  [data-scene='request-assembly'] .drawing {
+    min-height: 390px;
+  }
+  .sheet:has([data-scene='request-assembly']) {
+    grid-template-rows: auto minmax(590px, 1fr) auto;
+  }
+}
+@media (max-width: 660px) {
+  .requestControls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .requestControls .inspectorLink {
+    grid-column: 1 / -1;
+  }
+  .requestControls button[aria-pressed] {
+    justify-content: start;
+  }
+  [data-scene='request-assembly'] .spaceKey {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 380px) and (max-width: 660px) {
+  .stage .requestControls {
+    grid-template-columns: repeat(4, auto);
+    gap: 6px;
+    padding: 5px 4px 8px;
+  }
+  .stage .requestControls button[aria-pressed] {
+    padding-inline: 5px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media (max-width: 560px) {
+  /* The persistent Next control opens the inspector on phones. */
+  .stage .inspectorLink {
+    display: none;
+  }
+  .sheet:has([data-scene='request-assembly']) .crumb {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}
+
+/* The first views teach structure. Only the request builder needs counters. */
+.diagramTitle {
+  font-size: clamp(15px, 1.55vw, 22px);
+  letter-spacing: -.5px;
+  padding: 3px 8px;
+}
+dialog:has(.rehearsal)::backdrop {
+  background: var(--page, #f4ebe0);
+}
+.rehearsal summary {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sheet:has([data-scene='request-assembly']) .track:before {
+  left: 4.17%;
+  right: 4.17%;
+}
+@media (min-width: 561px) and (max-width: 1240px) {
+  .sheet:has([data-scene='request-assembly']) .track span {
+    display: none;
+  }
+  .sheet:has([data-scene='request-assembly']) .timeline strong {
+    display: block;
+  }
+}
+@media (max-width: 450px) {
+  .sheet:has([data-scene='request-assembly']) .track b {
+    width: 24px;
+    height: 24px;
+  }
+  .diagramTitle { padding-inline: 0; }
+}
+@media (max-width: 352px) {
+  .sheet:has([data-scene='request-assembly']) .track {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+  }
+  .sheet:has([data-scene='request-assembly']) .track:before { display:none; }
 }

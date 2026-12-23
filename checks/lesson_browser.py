@@ -121,7 +121,7 @@ with sync_playwright() as pw:
     for i in (0,2,1):
         loc('.option').nth(i).click()
         expect(loc('.guide [role=status]')).to_contain_text(fixture['check']['answers'][i]['feedback'])
-    assert json.loads(storage())['records']['L01']['correct']
+    assert not json.loads(storage())['records']['L01']['correct'] and json.loads(storage())['records']['L01']['assisted'] == 3
     button('Interview follow-up').click()
     loc('dialog summary').click()
     loc('dialog input').last.check()
@@ -151,7 +151,7 @@ with sync_playwright() as pw:
     expect(button('Search')).to_be_focused()
     button('Practice').click()
     button('L01 · Quick check').click()
-    expect(loc('.guide h2')).to_have_text('What does “Jo” prove?')
+    expect(loc('.guide h2')).to_have_text('Why did Jo reappear?')
     visit(p,'profile')
     p.context.set_offline(True)
     switch.click()

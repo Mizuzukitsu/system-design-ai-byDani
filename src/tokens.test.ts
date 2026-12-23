@@ -28,7 +28,7 @@ test('only the comparison changes, and both vocabularies reproduce the same inpu
   const [a, b] = lesson.variants
   assert.deepEqual(a.steps.slice(0, 4), b.steps.slice(0, 4))
   assert.deepEqual(a.steps.at(-1), b.steps.at(-1))
-  assert.equal(lesson.check.answers.find((answer) => answer.correct)?.label, '3 tokens')
+  assert.equal(lesson.check.answers.find((answer) => answer.correct)?.label, '4 tokens')
   for (const [j, variant] of lesson.variants.entries()) {
     for (const [i, step] of variant.steps.entries()) {
       const expected = [undefined, 3, 3, 3, j ? 2 : 3, undefined][i]
@@ -37,7 +37,7 @@ test('only the comparison changes, and both vocabularies reproduce the same inpu
       assert.equal(scene.variant, variant)
       assert.deepEqual(
         step.metrics.slice(0, 2).map((m) => m.value),
-        [15, 2],
+        step.key === 'check' ? [23, 3] : [15, 2],
       )
       assert.equal(step.metrics[2]?.value, expected)
       for (const event of step.events) {
