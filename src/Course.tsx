@@ -139,6 +139,7 @@ const aliases: Record<string, string> = {
   L03: 'river bank savings bank loan bank causal mask self-attention attention head positional encoding',
   L04: 'next token logits softmax probability distribution sampling greedy decoding temperature cumulative draw',
   L05: 'autoregressive decoding end of sequence EOS stop token output limit streaming chunks interrupted connection disconnect unknown status recovery lookup retry cancelled',
+  C01: 'tool definition input schema evidence conversation history context window next token tool result request inspector time zone timezone credential secret vault chat template context engineering token count what the model sees system prompt user message role',
   C07: 'context window',
   L06: 'ttft time to first token latency prefill decoding key-value cache inter-token delay tokens per second',
   L07: 'model selection cost per success cost per correct answer success rate quality threshold latency budget p95 routing escalation',

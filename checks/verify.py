@@ -43,7 +43,7 @@ def content():
         seen.add(code)
     print('Units by section in dependency order',dict(Counter(v[0] for v in expect)))
     refs=re.findall(r'^### ([A-Z0-9]+)\n\n\[.*?\]\((https://[^)]+)\)',read('SOURCES.md'),re.M)
-    verify(len(refs)==len(dict(refs))==88,'Source register')
+    verify(len(refs)==len(dict(refs))==90,'Source register')
     print('Source IDs with HTTPS destinations',len(refs))
     skills=list(R.glob('skills/*/SKILL.md'))
     verify(len(skills)==5,'Skills count')
@@ -88,4 +88,3 @@ def examples():
 if __name__=='__main__':
     checklinks();content();fixture();examples()
     print('PASS for documentation structure and listed calculations only.')
-

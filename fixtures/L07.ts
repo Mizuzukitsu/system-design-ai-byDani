@@ -368,7 +368,7 @@ export const guide = {
   revisit: 'choose',
   retry: 'Try the quality floor again',
   bridge:
-    'To see why a model might give the old time, inspect which messages and calendar details the app puts in its request.',
+    'You chose a model for calendar questions. Its reply also depends on context. How does the app decide what information reaches the model?',
   score: 'Explains when to ask B and counts both calls in cost and elapsed time.',
   notes: {
     title: 'How to compare models fairly',

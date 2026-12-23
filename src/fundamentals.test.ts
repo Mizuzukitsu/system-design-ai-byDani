@@ -11,7 +11,7 @@ import { candidates, evaluate, extraQueueMs } from '../fixtures/L07.ts'
 
 const ids = Object.keys(lessons) as LessonId[]
 test('every step has a reading and each lesson has two different problems with feedback', () => {
-  assert.equal(ids.length, 7)
+  assert.deepEqual(ids, ['L01', 'L02', 'L03', 'L04', 'L05', 'L06', 'L07', 'C01'])
   for (const id of ids) {
     const { keys, readings, lesson } = lessons[id]
     assert.deepEqual(Object.keys(readings).sort(), [...keys].sort())

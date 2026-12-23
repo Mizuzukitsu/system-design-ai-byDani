@@ -4,6 +4,7 @@ import { DistributionControls, DistributionDiagram } from './DistributionDiagram
 import { ReplyControls, ReplyDiagram } from './ReplyDiagram'
 import { TimingControls, TimingDiagram } from './TimingDiagram'
 import { FloorControls, SelectionDiagram, type ChangeFloor } from './SelectionDiagram'
+import { RequestControls, RequestDiagram } from './RequestDiagram'
 import { TokenDiagram } from './TokenDiagram'
 import { metricValue, type Scene } from './state'
 import { Model, Paint, Packet, Profile, Tray } from './Artwork'
@@ -83,6 +84,7 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
   const reply = 'frame' in step
   const timing = 'timing' in variant
   const selection = 'floorPercent' in variant
+  const request = 'selected' in variant
   const recovering = reply && step.key === 'recover'
   const mask = attention && step.key === 'mask'
   const reading = mask || (attention && step.key === 'check')
@@ -101,6 +103,7 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
     L04: ['settings', 'target', 'grid'],
     L05: ['grid', 'chat'],
     L06: ['clock', 'clock'],
+    C01: ['doc', step.metrics[1]?.unit === 'runs' ? 'settings' : 'grid'],
     L07: ['target', step.metrics[1]?.unit === 'ms' ? 'clock' : 'target'],
   } as const
   const small = useMedia('(max-width: 560px)')
@@ -110,6 +113,7 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
   useLayoutEffect(() => setReplay(0), [step])
   const scene = [id, step.key, variant.id].join(':')
   const compact =
+    request ||
     selection ||
     timing ||
     decoding ||
@@ -159,6 +163,7 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
     >
       <div className="tools">
         <div className="metrics">
+          {'diagramTitle' in step && <strong className="diagramTitle">{step.diagramTitle}</strong>}
           {step.metrics.slice(0, id === 'L01' && index < 2 ? 2 : 3).map((m, i) => (
             <div className="metric" key={m.name}>
               <span>
@@ -201,12 +206,21 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
         <svg
           key={attention ? step.key : scene}
           ref={svg}
-          role={id === 'L01' || decoding || reply || timing || selection ? 'img' : 'group'}
+          role={
+            id === 'L01' || decoding || reply || timing || selection || request ? 'img' : 'group'
+          }
           aria-labelledby="picture-title"
           aria-describedby="description"
           viewBox={small ? '0 0 370 ' + portraitHeight : '0 0 760 490'}
         >
-          {selection ? (
+          {request ? (
+            <RequestDiagram
+              step={step}
+              selected={variant.selected}
+              small={small}
+              reduced={reduced}
+            />
+          ) : selection ? (
             <SelectionDiagram
               step={step}
               floorPercent={variant.floorPercent}
@@ -260,6 +274,7 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
           )}
         </svg>
       </div>
+      {request && <RequestControls scene={current} go={go} />}
       {decoding && <DistributionControls scene={current} go={go} />}
       {reply && <ReplyControls scene={current} go={go} replay={run} />}
       {timing && <TimingControls scene={current} go={go} replay={run} />}
@@ -293,7 +308,9 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
           <span className="spaceKey">New chat</span>
         ) : timing && ['queue', 'prefill', 'decode', 'reply'].includes(step.key) ? (
           <span className="spaceKey">Slowed replay</span>
-        ) : recovering || timing || selection ? (
+        ) : request && index < 4 ? (
+          <span className="spaceKey">Concept</span>
+        ) : recovering || timing || selection || request ? (
           <span className="spaceKey">Simulation</span>
         ) : decoding || (reply && ['predict', 'check'].includes(step.key)) ? (
           <span className="spaceKey">Toy model</span>
@@ -368,7 +385,14 @@ export function Stage({ scene: current, go, reduced, onText, onFloorChange }: Pr
       )}
       <span className="sr" role="status">
         {replay ? 'Replay ' + replay + '. ' : ''}
-        {step.heading}. {selection && step.key === 'choose' ? step.events[0].payload : transcript}
+        {step.heading}.{' '}
+        {request
+          ? step.key === 'reply'
+            ? step.events.at(-1)?.payload
+            : step.metrics.map((m) => m.name + ' ' + metricValue(m)).join('. ')
+          : selection && step.key === 'choose'
+            ? step.events[0].payload
+            : transcript}
       </span>
     </figure>
   )

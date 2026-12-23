@@ -7,6 +7,7 @@ import { distribution, insight as decodingInsight } from '../fixtures/L04'
 import { insight as replyInsight } from '../fixtures/L05'
 import { decision, diagnosis, insight as timingInsight } from '../fixtures/L06'
 import { insight as selectionInsight } from '../fixtures/L07'
+import { assemble, insight as requestInsight } from '../fixtures/C01'
 import { Icon } from './Icons'
 import type { Show } from './Course'
 import type { Scene } from './state'
@@ -283,15 +284,17 @@ export function StepReading({ scene }: { scene: Scene }) {
 function ConceptDetails({ scene: { step, variant } }: Nav) {
   const decoding = 'settings' in variant
   const [title, body] =
-    'floorPercent' in variant
-      ? selectionInsight(step.key, variant.floorPercent)
-      : 'timing' in variant
-        ? timingInsight(step.key, variant.id)
-        : 'frame' in step
-          ? replyInsight(step.key, step.frame)
-          : decoding
-            ? decodingInsight(step.key, distribution(variant.settings.temperature))
-            : insight(step.key, variant.id)
+    'selected' in variant
+      ? requestInsight(step.key, assemble(variant.selected))
+      : 'floorPercent' in variant
+        ? selectionInsight(step.key, variant.floorPercent)
+        : 'timing' in variant
+          ? timingInsight(step.key, variant.id)
+          : 'frame' in step
+            ? replyInsight(step.key, step.frame)
+            : decoding
+              ? decodingInsight(step.key, distribution(variant.settings.temperature))
+              : insight(step.key, variant.id)
   return (
     <>
       <p>{step.explanation}</p>

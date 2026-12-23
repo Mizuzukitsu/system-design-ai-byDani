@@ -129,6 +129,7 @@ def exercise(browser, width, height, dark):
                     'L02':['ID 9', '4 tokens','[4, 7, 9'],
                     'L03':['flooded'], 'L04':['Sample café'], 'L05':['At noon'],
                     'L06':['1.3 s','10 gaps'], 'L07':['Neither qualifies','2.1 s'],
+                    'C01':['17:00','12:00','15:00'],
                 }[lesson]:
                     assert hidden not in text, (lesson, hidden)
                 if width == 1363 and lesson == 'L02':
@@ -145,7 +146,7 @@ def exercise(browser, width, height, dark):
             assert state()['records'][lesson]['attempts'] == before == 0
             count += 1
         print(width, lesson, 'readings passed')
-    assert count == 50
+    assert count == sum(len(unit['steps']) for unit in course.values())
     for lesson, data in course.items():
         p.goto(start+lesson+'/check'+('?position=3' if lesson=='L03' else ''))
         expect(loc('.guide .answers')).to_be_visible()
@@ -170,6 +171,8 @@ def exercise(browser, width, height, dark):
         assert record['correct'] and record['assisted'] == 1 and record['attempts'] == 2
         press('Escape')
         expect(button('Revisit the second problem')).to_be_visible()
+    p.goto(start+'L07/check')
+    expect(loc('h1')).to_have_text('Choosing a model')
     before = state()['records']
     button('Review lesson').press('Enter')
     expect(loc('dialog')).to_contain_text('1 with help')
@@ -205,8 +208,8 @@ def exercise(browser, width, height, dark):
     assert all(not any(r['seen'].values()) for r in state()['records'].values())
     assert not errors, errors
     p.close()
-    report['passes'].append(dict(width=width,height=height,dark=dark,readings=count,checks=7,
-                                 fresh=7,recall=2,reset=True,reduced_motion=True,offline=True))
+    report['passes'].append(dict(width=width,height=height,dark=dark,readings=count,checks=len(course),
+                                 fresh=len(course),recall=2,reset=True,reduced_motion=True,offline=True))
     print(width, 'PASS')
 
 

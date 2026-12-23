@@ -242,7 +242,7 @@ def exercise(browser, url):
     press('Escape')
     button('Review lesson').click()
     expect(loc('dialog')).to_contain_text('L07 · Complete')
-    expect(button('C01 · What the model sees (preview)')).to_be_visible()
+    expect(button('C01 · How context shapes a reply')).to_be_visible()
     finished = state()
     assert finished['L07']['attempts'] == 4 and not finished['L07']['correct'] and finished['L07']['assisted'] == 4
     assert finished['L07']['selfScore'] == 3 and finished['L06']['attempts'] == 0

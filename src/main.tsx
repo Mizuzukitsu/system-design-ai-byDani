@@ -5,6 +5,7 @@ import { Stage, useMedia } from './Stage'
 import { DistributionControls } from './DistributionDiagram'
 import { ReplyControls } from './ReplyDiagram'
 import { TimingControls } from './TimingDiagram'
+import { RequestControls } from './RequestDiagram'
 import { FloorControls } from './SelectionDiagram'
 import { Guide, Timeline, Controls, PositionPicker, StepReading } from './Guide'
 import { Icon } from './Icons'
@@ -99,7 +100,8 @@ function App() {
   const { keys, lesson, labels, guide } = data
   const reading = id === 'L03' && ['mask', 'check'].includes(current.step.key)
   const checking = current.step.key === 'check'
-  const transcriptStart = checking || reading || current.step.key === 'recover' ? index : 0
+  const transcriptStart =
+    checking || reading || id === 'C01' || current.step.key === 'recover' ? index : 0
   const cue =
     'introductions' in data
       ? data.introductions[current.step.key]
@@ -198,7 +200,13 @@ function App() {
       }
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault()
-        go(index + (e.key === 'ArrowRight' ? 1 : -1))
+        // A second key can arrive before the previous hashchange has rendered.
+        const position = parse(location.hash) ?? current
+        navigate(
+          position.id,
+          position.index + (e.key === 'ArrowRight' ? 1 : -1),
+          position.id === 'L03' ? undefined : position.variant.id,
+        )
       }
     }
     window.addEventListener('keydown', keyboard)
@@ -324,6 +332,7 @@ function App() {
             <button className="item" onClick={() => display('Interview')}>
               Interview follow-up <Icon name="arrow" />
             </button>
+            {'takeaway' in guide && progress.viewed.includes('context') && <p>{guide.takeaway}</p>}
             <p>{guide.bridge}</p>
             <button className="link" onClick={() => open(next)}>
               {next.id} · {next.title}
@@ -378,6 +387,10 @@ function App() {
               {id === 'L05' && 'Toy model · Simulated stream.'}
               {id === 'L06' && 'Simulated times from Send to visible text.'}
               {id === 'L07' && 'Simulated calendar questions, prices and timings.'}
+              {id === 'C01' &&
+                ('diagramTitle' in current.step
+                  ? current.step.diagramTitle
+                  : 'Simulated calendar request')}
             </p>
             {variant.steps.slice(transcriptStart, index + 1).map((s, i) => (
               <section key={s.key}>
@@ -394,6 +407,7 @@ function App() {
             {id === 'L07' && current.step.key === 'choose' && (
               <FloorControls value={Number(variant.id)} onChange={changeFloor} />
             )}
+            {id === 'C01' && <RequestControls scene={current} go={go} />}
             <StepReading scene={current} />
             {reading && (
               <>
@@ -457,22 +471,21 @@ function App() {
             ))}
           </>
         )
-      case 'Interview':
-        return (
+      case 'Interview': {
+        const rehearsal = 'rehearsal' in guide ? guide.rehearsal : null
+        const levels =
+          'score' in guide
+            ? [
+                'Missing or incorrect mechanism.',
+                'Names a solution only.',
+                guide.score,
+                'Also gives a trade-off, a failure test and an alternative.',
+              ]
+            : guide.rehearsal.levels
+        const rubric = (
           <>
-            <p>{lesson.interview.prompt}</p>
-            <p>Explain a failure, how you’d detect it and when you’d choose another approach.</p>
-            <details>
-              <summary>Show a worked answer</summary>
-              <p>{lesson.interview.expected}</p>
-            </details>
             <h3>Score your explanation</h3>
-            {[
-              'Missing or incorrect mechanism.',
-              'Names a solution only.',
-              guide.score,
-              'Also gives a trade-off, a failure test and an alternative.',
-            ].map((level, i) => (
+            {levels.map((level, i) => (
               <label key={level}>
                 <input
                   type="radio"
@@ -486,6 +499,29 @@ function App() {
             <small>This self-score is separate from the lesson check.</small>
           </>
         )
+        return (
+          <div className={rehearsal ? 'rehearsal' : undefined}>
+            {rehearsal && <h3>Explain it aloud</h3>}
+            <p>{lesson.interview.prompt}</p>
+            {rehearsal && <h3>Now change the constraint</h3>}
+            <p>
+              {rehearsal?.constraint ??
+                'Explain a failure, how you’d detect it and when you’d choose another approach.'}
+            </p>
+            <details>
+              <summary>Show a worked answer{rehearsal && ' and scoring criteria'}</summary>
+              <p>{lesson.interview.expected}</p>
+              {rehearsal && (
+                <>
+                  <p>{rehearsal.answer}</p>
+                  {rubric}
+                </>
+              )}
+            </details>
+            {!rehearsal && rubric}
+          </div>
+        )
+      }
       default:
         return (
           <Explore

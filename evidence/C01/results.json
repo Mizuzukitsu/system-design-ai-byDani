@@ -1,0 +1,80 @@
+{
+  "build": "index-DHa25wwE.js",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "font": "JetBrains Mono",
+  "fixture": "C01 request-assembly v3",
+  "route": "#/learn/C01/overview",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "inputs": [
+    "pointer",
+    "keyboard"
+  ],
+  "motion": [
+    "normal",
+    "reduced"
+  ],
+  "layouts": 304,
+  "viewports": [
+    [
+      1363,
+      936
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      680
+    ]
+  ],
+  "disclosures": 48,
+  "browser": "Chromium 159.0.8154.6",
+  "geometry": {
+    ".sheet": {
+      "x": 243.484375,
+      "y": 54,
+      "width": 813.46875,
+      "height": 871
+    },
+    ".stage": {
+      "x": 257.484375,
+      "y": 170.921875,
+      "width": 785.46875,
+      "height": 640.078125
+    },
+    ".timeline": {
+      "x": 257.484375,
+      "y": 821,
+      "width": 785.46875,
+      "height": 90
+    },
+    ".guide": {
+      "x": 1067.953125,
+      "y": 54,
+      "width": 284.046875,
+      "height": 674
+    }
+  },
+  "phone": {
+    "cpuSlowdown": 4,
+    "durationMs": 1202,
+    "longAnimationFramesMs": []
+  },
+  "result": "Passed browser assertions in checks/request_browser.py"
+}

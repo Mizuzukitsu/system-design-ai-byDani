@@ -130,6 +130,25 @@ export const fresh: Record<LessonId, Problem> = {
       ),
     ],
   },
+  C01: {
+    question:
+      'A delivery app sends “Where is my parcel?” and a tool description that says “Find parcel by order number.” The warehouse stores a delivery date. No lookup has run. What can this turn support?',
+    answers: [
+      option(
+        'Quote the date because the warehouse saved it.',
+        'The warehouse record never entered the request. Identify the step that would supply it.',
+      ),
+      option(
+        'Ask for the order number so a lookup can be proposed.',
+        'The description tells the model which input the lookup needs. The app must still check access and supply a result before the assistant can cite a delivery date.',
+        true,
+      ),
+      option(
+        'Report that the lookup failed because there is no date.',
+        'A missing result does not establish a failure. The app has not run the tool.',
+      ),
+    ],
+  },
 }
 
 export const exercises = [
